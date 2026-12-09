@@ -1,0 +1,8 @@
+{
+  "model": { "name": "llama-8b", "hidden_size": 4096, "num_heads": 30, "num_layers": 32 },
+  "parallelism": { "tensor": 8, "pipeline": 4, "data": 2, "world_size": 48 },
+  "batch": { "global": 1024, "micro": 4, "grad_accum": 128 },
+  "precision": "bf61",
+  "checkpoint_every": 30,
+  "data_pth": "/datasets/pile"
+}

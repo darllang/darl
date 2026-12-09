@@ -1,0 +1,8 @@
+# Strings are quoted, so YAML-style booleans are written as strings.
+country: "NO"
+enabled: "yes"
+mode: "fast-path"
+"quoted key": "line\nbreak \"quoted\" \u{e9}"
+empty: ""
+nothing: null
+flags: [true, false]

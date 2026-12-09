@@ -1,0 +1,18 @@
+// An application config in KDL.
+title "Inventory"
+ratio 0.75
+started (date-time)"2026-11-29T08:30:00Z"
+server host="0.0.0.0" {
+  ports 8080 8081
+  timeout "30s"
+}
+route "/items" method="GET" {
+  handler "list"
+}
+route "/items/{id}" method="GET" {
+  handler "show"
+}
+logging {
+  level "info"
+  /-verbose #true
+}

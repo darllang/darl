@@ -1,0 +1,31 @@
+[workspace]
+members = ["crates/bridges/*", "crates/cli", "crates/darl"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+repository = "https://github.com/taquangtrung/darl"
+version = "0.0.1"
+
+[workspace.dependencies]
+clap = { version = "4", features = ["derive"] }
+color-eyre = "0.6"
+darl = { path = "crates/darl", version = "0.0.1" }
+darl-json = { path = "crates/bridges/json", version = "0.0.1" }
+darl-kdl = { path = "crates/bridges/kdl", version = "0.0.1" }
+darl-toml = { path = "crates/bridges/toml", version = "0.0.1" }
+darl-yaml = { path = "crates/bridges/yaml", version = "0.0.1" }
+indexmap = "2"
+kdl = { version = "6.7", default-features = false, features = ["span", "v1"] }
+miette = { version = "7.6", default-features = false }
+num-bigint = "0.4"
+proptest = "1"
+regex = "1"
+semver = "1"
+serde = "1"
+serde_json = { version = "1", features = ["arbitrary_precision", "preserve_order"] }
+thiserror = "2"
+toml_edit = "0.25"
+yaml-rust2 = { version = "0.13", default-features = false }

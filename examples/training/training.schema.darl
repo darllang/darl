@@ -1,0 +1,32 @@
+#:darl 0.0
+
+# Preflight checks for a distributed training job: the parallelism has to
+# multiply out to the GPU count, the model has to split across heads, and
+# the batch has to split across data-parallel ranks.
+
+type GpuCount = Int where 1 <= it <= 4096
+type Precision = enum { fp32, bf16, fp16, fp8 }
+
+model {
+    name: String
+    hidden_size: Int where it > 0
+    num_heads: Int where hidden_size % it == 0
+    num_layers: Int where it > 0
+}
+
+parallelism {
+    tensor: Int where 1 <= it <= 8
+    pipeline: Int where parent.model.num_layers % it == 0
+    data: Int where it >= 1
+    world_size: GpuCount where it == tensor * pipeline * data
+}
+
+batch {
+    global: Int
+    micro: Int where it >= 1
+    grad_accum: Int where parent.batch.global == it * parent.parallelism.data * micro
+}
+
+precision: Precision = bf16
+checkpoint_every: Duration where it >= 5m
+data_path: String

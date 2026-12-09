@@ -1,0 +1,5 @@
+{
+  "script": "#!/bin/sh\necho \"starting\"\n  exec app --port 8080",
+  "pattern": "^\\d+\\.\\d+$",
+  "quoted": "she said \"hi\""
+}

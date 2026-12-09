@@ -1,0 +1,6 @@
+[server]
+port = 1
+
+[server.tls]
+enabled = true
+limits = { rps = 100 }

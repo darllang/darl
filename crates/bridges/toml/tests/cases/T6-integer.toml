@@ -1,0 +1,5 @@
+plus = +99
+separated = 1_000
+hex = 0xDEADBEEF
+octal = 0o755
+binary = 0b1101

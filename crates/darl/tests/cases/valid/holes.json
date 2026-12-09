@@ -1,0 +1,8 @@
+{
+  "port": "${PORT}",
+  "host": "${db.host}",
+  "url": "http://${HOST}:${root.port}/v1",
+  "script": "exec app --port ${PORT}\necho \"cost $5\"",
+  "replicas": ["${root.port}", "${REPLICAS}"],
+  "label": "${not_a_hole}"
+}

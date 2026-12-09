@@ -1,0 +1,19 @@
+data_path = "/datasets/pile"
+checkpoint_every = "30m"
+
+[model]
+name = "llama-8b"
+hidden_size = 4096
+num_heads = 32
+num_layers = 32
+
+[parallelism]
+tensor = 8
+pipeline = 4
+data = 2
+world_size = 64
+
+[batch]
+global = 1024
+micro = 4
+grad_accum = 128

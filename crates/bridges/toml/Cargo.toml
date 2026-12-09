@@ -1,0 +1,16 @@
+[package]
+name = "darl-toml"
+description = "TOML for Darl: reads TOML 1.1 files into Darl values and writes checked values as TOML"
+edition.workspace = true
+license.workspace = true
+readme = "README.md"
+repository.workspace = true
+version.workspace = true
+
+[dependencies]
+darl = { workspace = true }
+toml_edit = { workspace = true }
+
+[dev-dependencies]
+darl = { workspace = true, features = ["conformance"] }
+darl-json = { path = "../json" }

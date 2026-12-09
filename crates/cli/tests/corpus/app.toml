@@ -1,0 +1,26 @@
+# Application settings with every TOML table form.
+title = "Inventory"
+"quoted key" = 'literal \n string'
+ratio = 0.75
+hex = 0xFF
+started = 2026-11-29T08:30:00Z
+local_date = 2026-11-29
+window.width = 1280
+window.height = 720
+
+[server]
+host = "0.0.0.0"
+ports = [8080, 8081]
+timeout = "30s"
+
+[[server.route]]
+path = "/items"
+methods = ["GET", "POST"]
+
+[[server.route]]
+path = "/items/{id}"
+methods = ["GET"]
+
+[logging]
+level = "info"
+targets = []

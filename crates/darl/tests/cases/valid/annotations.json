@@ -1,0 +1,6 @@
+{
+  "bucket": {"@Ref": "MyBucket"},
+  "zones": {"@GetAZs": ""},
+  "joined": {"@Join": [",", ["a", "b"]]},
+  "policy": {"@If": {"cond": "IsProd"}}
+}

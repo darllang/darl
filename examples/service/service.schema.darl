@@ -1,0 +1,24 @@
+#:darl 0.0
+
+# A web service deployed to several environments: a base file, an
+# overlay per environment, and values the deployment supplies.
+
+type Port = Int where 1 <= it <= 65535
+
+server {
+    host: IPv4 | String
+    port: Port @env("SERVICE_PORT") = 8080
+    url: String
+}
+
+database {
+    env_prefix "SERVICE_DB_"
+    host: String
+    port: Port = 5432
+    pool: Int where 1 <= it <= 100
+}
+
+# Supplied by the deployment, with `--bind REPLICAS_MAX=8`.
+replicas_max: Int = ${REPLICAS_MAX} where it >= 1
+replicas: Int where 1 <= it <= replicas_max
+timeout: Duration where it >= 1s

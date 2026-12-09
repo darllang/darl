@@ -1,0 +1,14 @@
+{
+  "zero": 0,
+  "negative": -42,
+  "big": 9223372036854775807,
+  "beyond_64_bits": 123456789012345678901234567890,
+  "ratio": 0.25,
+  "version_like": 1.0,
+  "trailing_zero": 1.50,
+  "not_binary": 0.1,
+  "many_digits": 3.14159265358979323846264338327950288419716939937510,
+  "scientific": 6.02e23,
+  "tiny": -0.00001,
+  "huge_exponent": 1e400
+}

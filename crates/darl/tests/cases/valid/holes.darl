@@ -1,0 +1,10 @@
+# External holes, references, and string templates.
+port: ${PORT}
+host: ${db.host}
+url: "http://${HOST}:${root.port}/v1"
+script: """
+    exec app --port ${PORT}
+    echo "cost \$5"
+    """
+replicas: [${root.port}, ${REPLICAS}]
+label: r"${not_a_hole}"

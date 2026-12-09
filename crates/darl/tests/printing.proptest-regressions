@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 19f64ca310b8768198be01abc78d3ae92da6b9e221af32fd84a2c452543e5db3 # shrinks to members = [("", List([Value { kind: Duration(Duration { amount: 0, unit: Nanoseconds }), provenance: Provenance { origin: Written, rule: RuleId { format: Darl, number: 1 }, source: SourceId(0), span: Span { end: 0, start: 0 } } }]))]

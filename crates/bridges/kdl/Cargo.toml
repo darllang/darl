@@ -1,0 +1,18 @@
+[package]
+name = "darl-kdl"
+description = "KDL for Darl: reads KDL 2.0 and 1.x files into Darl values and writes checked values as KDL"
+edition.workspace = true
+license.workspace = true
+readme = "README.md"
+repository.workspace = true
+version.workspace = true
+
+[dependencies]
+darl = { workspace = true }
+indexmap = { workspace = true }
+kdl = { workspace = true }
+miette = { workspace = true }
+
+[dev-dependencies]
+darl = { workspace = true, features = ["conformance"] }
+darl-json = { path = "../json" }

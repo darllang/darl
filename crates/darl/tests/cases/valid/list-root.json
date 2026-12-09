@@ -1,0 +1,4 @@
+[
+  { "id": 1, "name": "alice", "timeout": "30s" },
+  { "id": 2, "name": "bob", "tags": ["admin", "ops"] }
+]

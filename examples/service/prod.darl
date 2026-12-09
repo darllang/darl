@@ -1,0 +1,15 @@
+#:darl 0.0
+
+# Production overrides: the public URL comes from the deployment, and its
+# port is whatever `server.port` ends up as.
+
+server {
+    url: "https://${PUBLIC_HOST}:${root.server.port}"
+}
+
+database {
+    host: "db.internal"
+    pool: 50
+}
+
+replicas: 6

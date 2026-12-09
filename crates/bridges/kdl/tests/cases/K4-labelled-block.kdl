@@ -1,0 +1,4 @@
+route "/a" {
+  handler "a"
+}
+route "/b" method="GET"

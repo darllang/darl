@@ -1,0 +1,6 @@
+basic = "tab\there"
+literal = 'C:\path'
+multiline = """
+first
+second"""
+raw_multiline = '''no \escapes'''

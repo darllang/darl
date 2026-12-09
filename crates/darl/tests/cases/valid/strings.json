@@ -1,0 +1,9 @@
+{
+  "country": "NO",
+  "enabled": "yes",
+  "mode": "fast-path",
+  "quoted key": "line\nbreak \"quoted\" é",
+  "empty": "",
+  "nothing": null,
+  "flags": [true, false]
+}

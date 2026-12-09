@@ -1,0 +1,7 @@
+script: """
+    #!/bin/sh
+    echo "starting"
+      exec app --port 8080
+    """
+pattern: r"^\d+\.\d+$"
+quoted: r#"she said "hi""#

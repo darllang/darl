@@ -1,0 +1,5 @@
+# A value may carry an annotation for the program that reads it.
+bucket: @Ref "MyBucket"
+zones: @GetAZs ""
+joined: @Join [",", ["a", "b"]]
+policy: @If { cond: "IsProd" }

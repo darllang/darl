@@ -1,0 +1,2 @@
+bucket (Ref)"MyBucket" (Sub)"${Env}-logs"
+(Ref)owner "Admin"

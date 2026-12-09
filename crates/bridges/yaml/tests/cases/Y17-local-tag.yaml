@@ -1,0 +1,4 @@
+bucket: !Ref MyBucket
+name: !Sub "${Env}-logs"
+joined: !Join [",", [a, b]]
+policy: !If {cond: IsProd}

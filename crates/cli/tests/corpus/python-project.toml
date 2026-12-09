@@ -1,0 +1,17 @@
+[project]
+name = "acme-train"
+version = "0.9.1"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.4", "numpy<3"]
+authors = [{ name = "ACME ML", email = "ml@acme.example" }]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "I"]
+
+[tool.pytest.ini_options]
+addopts = "-ra -q"
+testpaths = ["tests"]

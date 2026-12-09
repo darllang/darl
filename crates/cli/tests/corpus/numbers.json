@@ -1,0 +1,10 @@
+{
+  "big": 123456789012345678901234567890,
+  "negative": -0.000000000000000000001,
+  "exponent": 6.02214076e23,
+  "small_exponent": 1E-7,
+  "zero": 0,
+  "negative_zero": -0.0,
+  "nested": [[1, [2, [3, []]]], {}],
+  "flags": [true, false, null]
+}

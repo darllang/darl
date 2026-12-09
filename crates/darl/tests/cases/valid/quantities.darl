@@ -1,0 +1,8 @@
+# Quantities are the only literals with a type beyond number and string;
+# everything else is a string that a schema reads.
+durations: [250ms, 30s, 5m, 2h, 1d, 10us, 7ns]
+sizes: [512MiB, 4GiB, 10kB, 1TB, 64B]
+kubernetes: [500m, 1Gi, 250Mi]
+shares: [25%, 100%]
+date: "2026-11-28"
+ipv6: ["::1", "fe80::1"]

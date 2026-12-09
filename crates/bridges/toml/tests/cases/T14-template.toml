@@ -1,0 +1,4 @@
+host = "${HOST}"
+url = "http://${HOST}:${root.port}/v1"
+port = 8080
+price = "$$5, not a hole"

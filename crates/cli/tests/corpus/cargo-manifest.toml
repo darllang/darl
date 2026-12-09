@@ -1,0 +1,16 @@
+[package]
+name = "acme-cli"
+version = "0.3.0"
+edition = "2024"
+description = """
+A command-line tool
+spanning two lines."""
+keywords = ["cli", "acme"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1.40", default-features = false, features = ["rt", "macros"] }
+
+[profile.release]
+lto = true
+opt-level = 3

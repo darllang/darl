@@ -1,0 +1,16 @@
+{
+  "name": "@acme/web-app",
+  "version": "2.13.0-rc.1",
+  "private": true,
+  "description": "Storefront \"web\" app \u2603 caf\u00e9 edition",
+  "scripts": {
+    "build": "vite build --base=${BASE_URL:-/}",
+    "test": "vitest run && echo $$ done",
+    "lint:fix": "eslint . --fix"
+  },
+  "engines": { "node": ">=20 <23" },
+  "files": [],
+  "config": {},
+  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1" },
+  "browserslist": ["> 0.5%", "last 2 versions", "not dead"]
+}
