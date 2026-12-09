@@ -5,7 +5,7 @@ This guide takes you from installing Darl to checking real configuration files. 
 ## Install
 
 ```bash
-cargo install --git https://github.com/taquangtrung/darl darl-cli
+cargo install --git https://github.com/darllang/darl darl-cli
 ```
 
 This installs the `darl` command from the `darl-cli` crate.

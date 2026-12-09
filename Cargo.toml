@@ -6,7 +6,7 @@ resolver = "3"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-repository = "https://github.com/taquangtrung/darl"
+repository = "https://github.com/darllang/darl"
 version = "0.0.1"
 
 [workspace.dependencies]
