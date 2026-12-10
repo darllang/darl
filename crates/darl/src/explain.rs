@@ -14,7 +14,7 @@ use darl_toml::CODES as TOML_CODES;
 use darl_yaml::CODES as YAML_CODES;
 
 use super::{ExplainArgs, Result};
-use darl_load::ENV_CODES;
+use darl::load::ENV_CODES;
 
 // ========================================================================
 // Constants

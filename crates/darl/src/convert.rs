@@ -25,7 +25,7 @@ use darl_yaml::Y8_ALIAS;
 use super::files::{fail, write_output};
 use super::output::report;
 use super::{ConvertArgs, OutputFormat, Result};
-use darl_load::{Config, ReadOptions, load_config, load_documents};
+use darl::load::{Config, ReadOptions, load_config, load_documents};
 
 // ========================================================================
 // Constants

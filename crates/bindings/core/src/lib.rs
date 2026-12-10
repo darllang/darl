@@ -26,15 +26,15 @@
 use std::error::Error;
 use std::path::{Path, PathBuf};
 
+use darl::load::{
+    ConfigSource, ConfigText, Evaluation, Request, SchemaSource, SchemaText, diagnostic_json,
+    evaluate, has_errors,
+};
 use darl_core::diagnostic::{Diagnostic, render_human};
 use darl_core::sema::describe_path;
 use darl_core::syntax::quote_string;
 use darl_core::value::{Format, SourceMap};
 use darl_json::write_json;
-use darl_load::{
-    ConfigSource, ConfigText, Evaluation, Request, SchemaSource, SchemaText, diagnostic_json,
-    evaluate, has_errors,
-};
 use serde_json::{Map, Value as JsonValue, json};
 
 // ========================================================================

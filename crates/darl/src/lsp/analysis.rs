@@ -7,13 +7,13 @@ use std::error::Error;
 use std::path::{Component, Path, PathBuf};
 
 use darl::diagnostic::{Diagnostic, Severity};
-use darl::schema::Schema;
-use darl::sema::{Inline, load_schema, load_schema_text, validate_schema};
-use darl::value::{Format, SourceMap, Span};
-use darl_load::{
+use darl::load::{
     ConfigSource, ConfigText, Evaluation, LoadError, Reading, Request, SchemaSource, SchemaText,
     evaluate,
 };
+use darl::schema::Schema;
+use darl::sema::{Inline, load_schema, load_schema_text, validate_schema};
+use darl::value::{Format, SourceMap, Span};
 use globset::{Glob, GlobSet, GlobSetBuilder};
 use lsp_types::{
     Diagnostic as LspDiagnostic, DiagnosticSeverity, Location, NumberOrString, Range, Url,

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use darl_core::diagnostic::{Diagnostic, Read};
 use darl_core::sema::{lint_layers, lint_value};
-use darl_core::syntax::{Document, InlineTypes, SchemaFile, parse, parse_schema_file};
+use darl_core::syntax::{Document, InlineTypes, parse};
 use darl_core::value::{Format, Source, SourceId, SourceMap, Value};
 use darl_json::{read_json, read_json_template};
 use darl_kdl::{KdlOptions, read_kdl_with};
@@ -221,29 +221,6 @@ pub fn read_documents(
     } else {
         read_yaml_documents(id, &text)
     })
-}
-
-/// Reads a Darl file as a document, with its comments' spans and
-/// directives; the inner error is a syntax problem in it.
-pub fn load_document(sources: &mut SourceMap, path: &Path) -> Result<Result<Document, Diagnostic>> {
-    if format_of(path)? != Format::Darl {
-        return Err(LoadError::NotFormat {
-            path: path.to_owned(),
-            expected: "a Darl file",
-        });
-    }
-    let (id, text) = read_source(sources, path, Format::Darl)?;
-    Ok(parse(id, &text).map_err(|error| error.to_diagnostic(id)))
-}
-
-/// Reads a schema file with its header, without following its imports;
-/// the inner error is a syntax problem in it.
-pub fn load_schema_file(
-    sources: &mut SourceMap,
-    path: &Path,
-) -> Result<Result<SchemaFile, Diagnostic>> {
-    let (id, text) = read_source(sources, path, Format::Darl)?;
-    Ok(parse_schema_file(id, &text).map_err(|error| error.to_diagnostic(id)))
 }
 
 /// Reads the configuration files, lowest precedence first. The schema

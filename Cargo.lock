@@ -315,7 +315,6 @@ dependencies = [
  "darl-core",
  "darl-json",
  "darl-kdl",
- "darl-load",
  "darl-toml",
  "darl-yaml",
  "globset",
@@ -324,15 +323,16 @@ dependencies = [
  "lsp-types",
  "semver",
  "serde_json",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "darl-binding"
 version = "0.0.1"
 dependencies = [
+ "darl",
  "darl-core",
  "darl-json",
- "darl-load",
  "serde_json",
 ]
 
@@ -384,19 +384,6 @@ dependencies = [
  "indexmap",
  "kdl 6.7.1",
  "miette 7.6.0",
-]
-
-[[package]]
-name = "darl-load"
-version = "0.0.1"
-dependencies = [
- "darl-core",
- "darl-json",
- "darl-kdl",
- "darl-toml",
- "darl-yaml",
- "serde_json",
- "thiserror 2.0.21",
 ]
 
 [[package]]

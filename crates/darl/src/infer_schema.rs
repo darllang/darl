@@ -14,7 +14,7 @@ use darl::value::{Format, Source, SourceMap};
 use super::files::{fail, write_output};
 use super::inference::infer_schema;
 use super::{InferSchemaArgs, Result};
-use darl_load::{ReadOptions, load_config};
+use darl::load::{ReadOptions, load_config};
 
 // ========================================================================
 // Constants

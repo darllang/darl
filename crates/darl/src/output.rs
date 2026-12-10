@@ -9,12 +9,12 @@ use std::path::Path as FilePath;
 
 use color_eyre::eyre::WrapErr;
 use darl::diagnostic::{Code, Diagnostic, Label, Severity, render_human};
+use darl::load::diagnostic_json;
 use darl::protocol::residual_json;
 use darl::sema::{Condition, Contract, residual_query};
 use darl::syntax::print_expr;
 use darl::value::{SourceMap, path_text};
 use darl_json::to_json;
-use darl_load::diagnostic_json;
 use serde_json::{Map, Value as JsonValue, json};
 
 use super::explain::meaning;

@@ -9,10 +9,10 @@ use std::time::Duration;
 
 use color_eyre::eyre::{WrapErr, bail};
 use darl::diagnostic::{Code, Diagnostic, Label};
+use darl::load::{ConfigSource, Evaluation, LoadError, Origins, Reading, Request, SchemaSource};
 use darl::sema::codes::DEFERRED;
 use darl::sema::{CheckOutcome, Condition, Contract, Verdict, decide_by_bounds};
 use darl::value::SourceMap;
-use darl_load::{ConfigSource, Evaluation, LoadError, Origins, Reading, Request, SchemaSource};
 
 use super::explain::find_code;
 use super::output::{contracts_json, report, write_smt_scripts};
@@ -88,7 +88,7 @@ pub(crate) fn evaluate(
         sets: args.sets.clone(),
         template: args.template,
     };
-    match darl_load::evaluate(sources, &request) {
+    match darl::load::evaluate(sources, &request) {
         Err(LoadError::NoSchema) => bail!(
             "no schema: pass `--schema <file>`, add a `#:schema` line, or write types in the file"
         ),

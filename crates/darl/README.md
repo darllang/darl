@@ -2,7 +2,7 @@
 
 The `darl` command checks, formats, and converts configurations against Darl schemas; the [project README](../../README.md) shows how to use it.
 
-It loads configurations from files of any format: it picks each file's reader by its extension, and layers files, environment variables, and assignments into one configuration. Its environment variable rules are specified in [`docs/env.md`](docs/env.md).
+It loads configurations from files of any format: it picks each file's reader by its extension, and layers files, environment variables, and assignments into one configuration. Its environment variable rules are specified in [`docs/env.md`](docs/env.md). A Rust program loads files the same way through the library's `load` module, with `cargo add darl --no-default-features --features load`.
 
 ## Layering
 
