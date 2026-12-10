@@ -279,22 +279,24 @@ dependencies = [
 name = "darl"
 version = "0.0.1"
 dependencies = [
+ "clap",
+ "color-eyre",
+ "darl-core",
  "darl-json",
+ "darl-kdl",
+ "darl-load",
+ "darl-toml",
+ "darl-yaml",
  "indexmap",
- "num-bigint",
- "proptest",
- "regex",
  "semver",
- "serde",
  "serde_json",
- "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "darl-binding"
 version = "0.0.1"
 dependencies = [
- "darl",
+ "darl-core",
  "darl-json",
  "darl-load",
  "serde_json",
@@ -308,20 +310,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "darl-cli"
+name = "darl-core"
 version = "0.0.1"
 dependencies = [
- "clap",
- "color-eyre",
- "darl",
  "darl-json",
- "darl-kdl",
- "darl-load",
- "darl-toml",
- "darl-yaml",
  "indexmap",
+ "num-bigint",
+ "proptest",
+ "regex",
  "semver",
+ "serde",
  "serde_json",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -336,7 +336,7 @@ dependencies = [
 name = "darl-json"
 version = "0.0.1"
 dependencies = [
- "darl",
+ "darl-core",
  "indexmap",
  "serde_json",
 ]
@@ -345,7 +345,7 @@ dependencies = [
 name = "darl-kdl"
 version = "0.0.1"
 dependencies = [
- "darl",
+ "darl-core",
  "darl-json",
  "indexmap",
  "kdl 6.7.1",
@@ -356,7 +356,7 @@ dependencies = [
 name = "darl-load"
 version = "0.0.1"
 dependencies = [
- "darl",
+ "darl-core",
  "darl-json",
  "darl-kdl",
  "darl-toml",
@@ -377,7 +377,7 @@ dependencies = [
 name = "darl-toml"
 version = "0.0.1"
 dependencies = [
- "darl",
+ "darl-core",
  "darl-json",
  "toml_edit",
 ]
@@ -394,7 +394,7 @@ dependencies = [
 name = "darl-yaml"
 version = "0.0.1"
 dependencies = [
- "darl",
+ "darl-core",
  "darl-json",
  "indexmap",
  "yaml-rust2",

@@ -11,10 +11,10 @@ mod write;
 use std::ops::Range;
 use std::str::FromStr;
 
-use darl::diagnostic::codes::{NESTING_TOO_DEEP, NUMBER_TOO_LONG};
-use darl::diagnostic::{Code, Diagnostic, Label, Read};
-use darl::value::limits::{MAX_NESTING_DEPTH, MAX_NUMBER_DIGITS};
-use darl::value::{
+use darl_core::diagnostic::codes::{NESTING_TOO_DEEP, NUMBER_TOO_LONG};
+use darl_core::diagnostic::{Code, Diagnostic, Label, Read};
+use darl_core::value::limits::{MAX_NESTING_DEPTH, MAX_NUMBER_DIGITS};
+use darl_core::value::{
     BigInt, Date, DateTime, Decimal, Format, Infinity, Member, Object, Provenance, RuleId,
     SourceId, Span, Time, TypedValue, Value, ValueKind, read_templates,
 };
@@ -416,7 +416,7 @@ fn normalize_datetime(raw: &str, has_date: bool, has_time: bool) -> String {
 
 #[cfg(test)]
 mod tests {
-    use darl::value::{Source, SourceMap};
+    use darl_core::value::{Source, SourceMap};
 
     use super::*;
 

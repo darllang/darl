@@ -24,8 +24,8 @@ pub use write::write_kdl;
 
 use std::cell::RefCell;
 
-use darl::diagnostic::{Code, Diagnostic, Label, Read};
-use darl::value::{
+use darl_core::diagnostic::{Code, Diagnostic, Label, Read};
+use darl_core::value::{
     Annotated, BigInt, Decimal, Format, Infinity, Member, Object, Origin, Provenance, RuleId,
     SourceId, Span, TypedKind, TypedValue, Value, ValueKind, is_identifier, read_templates,
 };

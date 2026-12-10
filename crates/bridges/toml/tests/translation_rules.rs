@@ -1,7 +1,7 @@
 //! The TOML rule table in `docs/spec.md`, checked against this crate.
 
-use darl::syntax::conformance::Suite;
-use darl::value::Format;
+use darl_core::syntax::conformance::Suite;
+use darl_core::value::Format;
 use darl_json::to_json;
 
 // ========================================================================

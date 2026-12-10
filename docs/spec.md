@@ -39,7 +39,7 @@ It does not define:
 - command-line tools, their options, or their output formats;
 - the crates that implement the language.
 
-The conformance cases in [`crates/darl/tests/cases`](../crates/darl/tests/cases) are examples of valid and invalid documents. They are informative; this specification is normative.
+The conformance cases in [`crates/core/tests/cases`](../crates/core/tests/cases) are examples of valid and invalid documents. They are informative; this specification is normative.
 
 ### Terms
 
@@ -1803,7 +1803,7 @@ A reference hole that leads to an unbound external hole waits for the external n
 
 #### 6.12.1 Ranges
 
-Every diagnostic has a code `DRL` followed by four digits, and a short name, such as `unknown-key` for `DRL2004`; [Diagnostic codes](../crates/cli/docs/codes.md) has a section for each. From version 1.0, a code and its name keep their meaning and are never reused. Before 1.0, any version of this specification may renumber or retire codes, as it may change anything else ([section 7.2](#72-version-names)).
+Every diagnostic has a code `DRL` followed by four digits, and a short name, such as `unknown-key` for `DRL2004`; [Diagnostic codes](../crates/darl/docs/codes.md) has a section for each. From version 1.0, a code and its name keep their meaning and are never reused. Before 1.0, any version of this specification may renumber or retire codes, as it may change anything else ([section 7.2](#72-version-names)).
 
 | Range     | Area                                                            |
 |-----------|-----------------------------------------------------------------|

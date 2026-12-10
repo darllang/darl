@@ -1,8 +1,8 @@
 //! Printing any IR gives Darl text that parses back to the value's
 //! surface form: the same data, with kinds that have no literal as strings.
 
-use darl::syntax::{PrintOptions, parse, print_document, surface_form};
-use darl::value::{
+use darl_core::syntax::{PrintOptions, parse, print_document, surface_form};
+use darl_core::value::{
     BigInt, Date, Decimal, Duration, DurationUnit, Format, Member, Object, Provenance, RuleId,
     Size, SizeUnit, Source, SourceMap, Span, Time, TypedValue, Value, ValueKind,
 };

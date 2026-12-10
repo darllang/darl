@@ -4,8 +4,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use darl::syntax::{Document, PrintOptions, SyntaxError, print_document};
-use darl::value::{Format, Source, SourceMap};
+use darl_core::syntax::{Document, PrintOptions, SyntaxError, print_document};
+use darl_core::value::{Format, Source, SourceMap};
 use darl_json::to_json;
 use serde_json::Value;
 
@@ -38,7 +38,7 @@ fn list_cases(group: &str) -> Vec<PathBuf> {
 fn parse(path: &Path, text: &str) -> Result<Document, SyntaxError> {
     let mut sources = SourceMap::new();
     let id = sources.add(Source::new(path.display().to_string(), Format::Darl, text));
-    darl::syntax::parse(id, text)
+    darl_core::syntax::parse(id, text)
 }
 
 fn read(path: &Path) -> String {

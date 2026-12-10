@@ -1,4 +1,4 @@
-# darl-cli
+# The darl command
 
 The `darl` command checks, formats, and converts configurations against Darl schemas; the [project README](../../README.md) shows how to use it.
 

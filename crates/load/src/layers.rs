@@ -4,11 +4,11 @@
 use std::env;
 use std::path::Path;
 
-use darl::diagnostic::Diagnostic;
-use darl::schema::Schema;
-use darl::sema::Bindings;
-use darl::syntax::parse_assignments;
-use darl::value::{Format, Source, SourceMap, Value, merge_layers};
+use darl_core::diagnostic::Diagnostic;
+use darl_core::schema::Schema;
+use darl_core::sema::Bindings;
+use darl_core::syntax::parse_assignments;
+use darl_core::value::{Format, Source, SourceMap, Value, merge_layers};
 
 use super::env::{EnvClaims, parse_env, render_env};
 use super::error::{LoadError, Result};

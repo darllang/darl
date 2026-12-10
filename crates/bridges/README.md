@@ -9,7 +9,7 @@ The crates in this directory read files of other formats into Darl values, so a 
 | [`darl-yaml`](yaml)   | YAML 1.2                             |
 | [`darl-kdl`](kdl)     | KDL 2.0, and reads 1.x               |
 
-Each format crate specifies its rules in its own `docs/spec.md`; environment variables are read by the [`darl`](../cli) command, which also layers every source into one configuration, under the rules in [`docs/env.md`](../cli/docs/env.md). Darl text itself is read by the `darl` crate under one rule, N1: every construct as parsed.
+Each format crate specifies its rules in its own `docs/spec.md`; environment variables are read by the [`darl`](../darl) command, which also layers every source into one configuration, under the rules in [`docs/env.md`](../darl/docs/env.md). Darl text itself is read by the `darl-core` crate under one rule, N1: every construct as parsed.
 
 ## Rule kinds
 

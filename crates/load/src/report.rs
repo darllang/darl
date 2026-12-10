@@ -1,8 +1,8 @@
 //! Diagnostics as JSON, for tools: the shape `darl check-config --format
 //! json` prints, one object per diagnostic, and bindings return.
 
-use darl::diagnostic::{Diagnostic, Label};
-use darl::value::SourceMap;
+use darl_core::diagnostic::{Diagnostic, Label};
+use darl_core::value::SourceMap;
 use serde_json::{Value as JsonValue, json};
 
 // ========================================================================

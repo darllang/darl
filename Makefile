@@ -2,14 +2,14 @@
 
 .PHONY: build release all help lint test doc bindings bindings-test release-checks pre-publish publish
 
-# The `darl` binary, from the darl-cli package. A plain `make` builds it
+# The `darl` binary, from the darl package. A plain `make` builds it
 # unoptimized, for development.
 build: ## Build target/debug/darl (the default)
-	cargo build -p darl-cli --locked
+	cargo build -p darl --locked
 
 # The `darl` binary, optimized.
 release: ## Build an optimized target/release/darl
-	cargo build -p darl-cli --release --locked
+	cargo build -p darl --release --locked
 
 all: lint test doc ## Run lint, test, and doc
 
@@ -94,7 +94,7 @@ VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
 
 # The crates other crates depend on, each pinned to VERSION in the workspace
 # Cargo.toml.
-INTERNAL_CRATES := darl darl-json darl-kdl darl-load darl-toml darl-yaml
+INTERNAL_CRATES := darl-core darl-json darl-kdl darl-load darl-toml darl-yaml
 
 # What both pre-publish and publish check first: a clean tree, every internal
 # dependency matching VERSION, no tag for it yet, then the lints, the tests,
@@ -124,7 +124,7 @@ pre-publish: release-checks ## Check a release without uploading
 # If an upload fails partway, finish with `cargo publish -p <crate>` for the
 # crates not yet on crates.io.
 publish: release-checks ## Publish to crates.io after you confirm
-	@printf 'Publish darl, darl-json, darl-kdl, darl-load, darl-toml, darl-yaml, and darl-cli %s to crates.io and push tag v%s? [y/N] ' \
+	@printf 'Publish darl-core, darl-json, darl-kdl, darl-load, darl-toml, darl-yaml, and darl %s to crates.io and push tag v%s? [y/N] ' \
 		"$(VERSION)" "$(VERSION)"; \
 		read answer; \
 		case "$$answer" in \

@@ -6,7 +6,9 @@
 
 use std::str::FromStr;
 
-use darl::value::{BigInt, Decimal, Object, PathSegment, TypedValue, Unwritable, Value, ValueKind};
+use darl_core::value::{
+    BigInt, Decimal, Object, PathSegment, TypedValue, Unwritable, Value, ValueKind,
+};
 use toml_edit::Value as TomlValue;
 use toml_edit::{Array, ArrayOfTables, Datetime, DocumentMut, InlineTable, Item, Table};
 
@@ -161,7 +163,7 @@ fn refuse(path: &[PathSegment], reason: &str) -> Unwritable {
 
 #[cfg(test)]
 mod tests {
-    use darl::value::{Format, Source, SourceMap, path_text};
+    use darl_core::value::{Format, Source, SourceMap, path_text};
     use darl_json::parse_json;
 
     use crate::parse_toml;

@@ -1,9 +1,9 @@
 //! End to end: a JSON configuration checked against a Darl schema.
 
-use darl::diagnostic::Severity;
-use darl::sema::{CheckOutcome, check, validate_schema};
-use darl::syntax::parse_schema;
-use darl::value::{Format, Origin, Source, SourceMap, TypedValue, Value, ValueKind};
+use darl_core::diagnostic::Severity;
+use darl_core::sema::{CheckOutcome, check, validate_schema};
+use darl_core::syntax::parse_schema;
+use darl_core::value::{Format, Origin, Source, SourceMap, TypedValue, Value, ValueKind};
 use darl_json::parse_json;
 
 // ========================================================================

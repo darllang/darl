@@ -24,10 +24,10 @@ pub use write::write_yaml;
 
 use std::cell::RefCell;
 
-use darl::diagnostic::codes::NESTING_TOO_DEEP;
-use darl::diagnostic::{Code, Diagnostic, Label, Read};
-use darl::value::limits::{MAX_ALIAS_NODES, MAX_NESTING_DEPTH};
-use darl::value::{
+use darl_core::diagnostic::codes::NESTING_TOO_DEEP;
+use darl_core::diagnostic::{Code, Diagnostic, Label, Read};
+use darl_core::value::limits::{MAX_ALIAS_NODES, MAX_NESTING_DEPTH};
+use darl_core::value::{
     Annotated, BigInt, Decimal, Format, Infinity, Member, Object, Provenance, RuleId, SourceId,
     Span, TypedKind, TypedValue, Value, ValueKind, is_identifier, read_templates,
 };
@@ -919,7 +919,7 @@ fn empty_document(source: SourceId) -> Value {
 
 #[cfg(test)]
 mod tests {
-    use darl::value::{Source, SourceMap};
+    use darl_core::value::{Source, SourceMap};
 
     use super::*;
 

@@ -1,15 +1,15 @@
 //! Parsing Darl text into value trees, checked through their JSON form.
 
-use darl::syntax::{CURRENT_VERSION, Document, SyntaxError, SyntaxErrorKind};
-use darl::value::limits::MAX_NESTING_DEPTH;
-use darl::value::{Format, Origin, Source, SourceMap, Span, ValueKind};
+use darl_core::syntax::{CURRENT_VERSION, Document, SyntaxError, SyntaxErrorKind};
+use darl_core::value::limits::MAX_NESTING_DEPTH;
+use darl_core::value::{Format, Origin, Source, SourceMap, Span, ValueKind};
 use serde_json::json;
 
 /// Shadows the library's `parse`, registering `src` as a fresh source.
 fn parse(src: &str) -> Result<Document, SyntaxError> {
     let mut sources = SourceMap::new();
     let id = sources.add(Source::new("test.darl", Format::Darl, src));
-    darl::syntax::parse(id, src)
+    darl_core::syntax::parse(id, src)
 }
 
 fn parse_json(src: &str) -> serde_json::Value {

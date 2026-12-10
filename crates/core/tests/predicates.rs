@@ -1,10 +1,10 @@
 //! Predicates over typed values: dates, times, and versions order, and a
 //! string literal compares with a value of a typed kind as that kind.
 
-use darl::diagnostic::Severity;
-use darl::sema::check;
-use darl::syntax::{parse, parse_schema};
-use darl::value::{Format, Source, SourceMap};
+use darl_core::diagnostic::Severity;
+use darl_core::sema::check;
+use darl_core::syntax::{parse, parse_schema};
+use darl_core::value::{Format, Source, SourceMap};
 
 // ========================================================================
 // Helpers

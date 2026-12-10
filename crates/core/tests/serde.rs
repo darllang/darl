@@ -2,9 +2,9 @@
 
 use std::collections::BTreeMap;
 
-use darl::serde::from_value;
-use darl::syntax::parse;
-use darl::value::{Format, Source, SourceMap, Value};
+use darl_core::serde::from_value;
+use darl_core::syntax::parse;
+use darl_core::value::{Format, Source, SourceMap, Value};
 use serde::Deserialize;
 
 // ========================================================================

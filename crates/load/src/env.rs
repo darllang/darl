@@ -9,9 +9,9 @@
 //! per relevant variable, with `\\` and `\n` escapes in values, so
 //! diagnostics can point at a line.
 
-use darl::diagnostic::{Code, Diagnostic, Label};
-use darl::schema::{RecordType, Schema, TypeExpr, TypeKind, prelude_type};
-use darl::value::{
+use darl_core::diagnostic::{Code, Diagnostic, Label};
+use darl_core::schema::{RecordType, Schema, TypeExpr, TypeKind, prelude_type};
+use darl_core::value::{
     Format, Member, Object, Provenance, RuleId, SourceId, Span, Value, ValueKind, merge_layers,
 };
 
@@ -312,8 +312,8 @@ fn unescape(raw: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use darl::syntax::parse_schema;
-    use darl::value::{Source, SourceMap};
+    use darl_core::syntax::parse_schema;
+    use darl_core::value::{Source, SourceMap};
 
     use super::*;
 

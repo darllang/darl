@@ -5,7 +5,7 @@
 //! an empty list read back as written only where a schema says the field
 //! is a list (rules K1, K5, and K7), as when `darl export` writes them.
 
-use darl::value::{
+use darl_core::value::{
     BigInt, Decimal, Infinity, Object, PathSegment, TypedValue, Unwritable, Value, ValueKind,
 };
 use kdl::KdlValue;
@@ -225,8 +225,8 @@ fn refuse(path: &[PathSegment], reason: &str) -> Unwritable {
 
 #[cfg(test)]
 mod tests {
-    use darl::syntax::{parse, parse_schema};
-    use darl::value::{Format, Source, SourceMap};
+    use darl_core::syntax::{parse, parse_schema};
+    use darl_core::value::{Format, Source, SourceMap};
 
     use crate::{KdlOptions, apply_schema, parse_kdl, parse_kdl_with};
 

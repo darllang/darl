@@ -29,7 +29,7 @@ const SARIF_VERSION: &str = "2.1.0";
 const SARIF_COLUMN_KIND: &str = "unicodeCodePoints";
 const TOOL_NAME: &str = "darl";
 /// Where each code's section is, from the repository's root, as a link.
-const CODES_PAGE_PATH: &str = "blob/main/crates/cli/docs/codes.md";
+const CODES_PAGE_PATH: &str = "blob/main/crates/darl/docs/codes.md";
 
 // ========================================================================
 // Reporting

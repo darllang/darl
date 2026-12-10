@@ -4,9 +4,9 @@
 //! list field is an empty list and at a `Bool` field is `true`, and
 //! repeated nodes are a list only where the field is one.
 
-use darl::diagnostic::{Diagnostic, Label};
-use darl::schema::{BuiltinType, RecordType, Schema, TypeExpr, TypeKind, prelude_type};
-use darl::value::{Format, Member, Object, Path, PathSegment, Value, ValueKind};
+use darl_core::diagnostic::{Diagnostic, Label};
+use darl_core::schema::{BuiltinType, RecordType, Schema, TypeExpr, TypeKind, prelude_type};
+use darl_core::value::{Format, Member, Object, Path, PathSegment, Value, ValueKind};
 
 use super::{K5_EMPTY, K7_REPEATED, REPEATED_CODE};
 
@@ -171,8 +171,8 @@ impl Guide<'_> {
 
 #[cfg(test)]
 mod tests {
-    use darl::syntax::parse_schema;
-    use darl::value::{Format, Source, SourceMap};
+    use darl_core::syntax::parse_schema;
+    use darl_core::value::{Format, Source, SourceMap};
 
     use super::super::{KdlOptions, parse_kdl_with};
     use super::*;

@@ -88,10 +88,10 @@ Darl keeps its syntax small: numbers, quantities, strings, symbols, booleans, `n
 ## Install
 
 ```bash
-cargo install --git https://github.com/darllang/darl darl-cli
+cargo install darl
 ```
 
-This installs the `darl` command from the `darl-cli` crate.
+This installs the `darl` command; `cargo install --git https://github.com/darllang/darl darl` builds the latest source instead. To use Darl from Rust, `cargo add darl --no-default-features` adds the library without the dependencies of the command, which the default `cli` feature brings.
 
 ## Commands
 
@@ -111,7 +111,7 @@ Run `darl <command> --help` for every option. Highlights of `check-config`:
 - **Layering.** Files merge in order, later ones overriding earlier ones key by key: `darl check-config base.json prod.toml --schema app.schema.darl`. `--set server.port=80` overrides on top, and `--env` reads the environment variables the schema claims, such as `port: Int @env("PORT")`.
 - **Holes.** `${NAME}` holes are bound with `--bind NAME=VALUE`, and `${root.path}` holes read another location. A value supplied when checking is a field whose default is a hole, such as `gpus: Int = ${GPUS} where it >= 1`, so configurations need not mention it. A constraint that reads an unbound hole is deferred instead of failed; `--contracts <file>` writes deferred constraints as JSON, each with its residual, the constraint with every known value written in ([section 6.11](docs/spec.md#611-residual-contracts)); a deferred constraint that only compares holes with literals is decided by its ranges, proved or shown with a failing value; `--smt <dir>` writes the rest as SMT-LIB 2 for any solver, and `--prover <command>` decides them for every binding ([the prover protocol](docs/guide.md#decide-deferred-constraints)).
 - **Template mode.** `--template` reads `${NAME}` and `${root.path}` in JSON, TOML, YAML, and KDL strings as holes, with `$$` for a literal `$`.
-- **Warnings for any configuration.** Without a schema rule, `check-config` warns about YAML 1.1 readings such as `no` and `0755`, numbers that readers holding them as doubles or 64-bit integers would change, secrets written as plain text, and layers that change a value's kind or repeat it (`DRL3001` to `DRL3006`). `--allow CODE` leaves one out, by code or by name, such as `--allow plain-secret`. Every code has a section in [Diagnostic codes](crates/cli/docs/codes.md), which `darl explain DRL3003` prints.
+- **Warnings for any configuration.** Without a schema rule, `check-config` warns about YAML 1.1 readings such as `no` and `0755`, numbers that readers holding them as doubles or 64-bit integers would change, secrets written as plain text, and layers that change a value's kind or repeat it (`DRL3001` to `DRL3006`). `--allow CODE` leaves one out, by code or by name, such as `--allow plain-secret`. Every code has a section in [Diagnostic codes](crates/darl/docs/codes.md), which `darl explain DRL3003` prints.
 - **Non-object documents.** `--type '[User]'` checks a document that is a single value, such as a list of records.
 - **Machine-readable output.** `--format json` prints one JSON diagnostic per line, and `--format sarif` one SARIF 2.1.0 log for CI code scanning.
 
@@ -137,7 +137,7 @@ The [bindings guide](bindings/README.md) shows each language and the JSON reques
 
 - [Getting started](docs/guide.md): a walk from installing Darl to checking your own files.
 - [Language specification](docs/spec.md): syntax, values, documents, schemas, predicates, checking, and versioning.
-- `crates/darl/tests/cases`: valid and invalid Darl documents, run by the test suite.
+- `crates/core/tests/cases`: valid and invalid Darl documents, run by the test suite.
 - [Format readers](crates/bridges/README.md): how JSON, TOML, YAML, KDL, and environment variables become Darl values, with each format's rule table in its crate.
 - [Roadmap](ROADMAP.md): planned language features and tooling.
 
@@ -147,24 +147,24 @@ Crates are listed in layer order under `crates/`; each depends only on the ones 
 
 ```text
 crates/
-├── darl/      darl: the language, with values, syntax, schemas, checking
+├── core/      darl-core: the language, with values, syntax, schemas, checking
 ├── bridges/   files of other formats into Darl values, and values back out
 ├── load/      darl-load: loading files or text, layering, and checking them
-├── cli/       darl-cli: the `darl` command
+├── darl/      darl: the `darl` command, and the library re-exported
 └── bindings/  the Rust side of the bindings for other languages, not published
 ```
 
 | Crate         | Role                                                   |
 |---------------|--------------------------------------------------------|
-| `darl`        | the language, one module per layer, listed below       |
+| `darl-core`   | the language, one module per layer, listed below       |
 | `darl-json`   | JSON into Darl values, and values out as JSON          |
 | `darl-toml`   | TOML 1.1 into Darl values                              |
 | `darl-yaml`   | YAML 1.2 into Darl values                              |
 | `darl-kdl`    | KDL 2.0 and 1.x into Darl values                       |
 | `darl-load`   | files or text, env variables, and layers, checked      |
-| `darl-cli`    | the `darl` command                                     |
+| `darl`        | the `darl` command, and `darl-core` re-exported        |
 
-The `darl` crate has one module per layer, each depending only on the ones above it:
+The `darl-core` crate, which `darl` re-exports, has one module per layer, each depending only on the ones above it:
 
 | Module       | Role                                                      |
 |--------------|-----------------------------------------------------------|

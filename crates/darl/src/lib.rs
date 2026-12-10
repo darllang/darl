@@ -1,36 +1,19 @@
 //! The Darl language: the value model, diagnostics, schemas, surface
 //! syntax, and semantic checking of configurations against schemas.
 //!
-//! # Architecture
+//! This crate is both the library and the `darl` command. The library is
+//! [`darl-core`](https://docs.rs/darl-core), re-exported whole, so its
+//! modules are reached as `darl::value`, `darl::schema`, and so on.
 //!
-//! Each module depends only on the ones listed before it.
+//! The command needs the dependencies of the default `cli` feature. A
+//! program that uses only the library leaves them out:
 //!
-//! - `value`: the typed value tree every front-end produces
-//! - `diagnostic`: stable codes, source-located labels, and rendering
-//! - `schema`: schemas, type expressions, and the `where` predicate language
-//! - `syntax`: parsing and printing Darl text
-//! - `sema`: loading and validating schemas, checking configurations
-//!   against them, and the warnings any configuration gets
-//! - `protocol`: residuals and verdicts as JSON lines for external provers,
-//!   behind the `protocol` feature
-//! - `serde`: checked values read into a program's Rust types, behind the
-//!   `serde` feature
+//! ```sh
+//! cargo add darl --no-default-features
+//! ```
+//!
+//! The `protocol` and `serde` features turn on the modules of the same
+//! names in `darl-core`.
 
-// Data model
-pub mod diagnostic;
-pub mod value;
-
-// Language
-pub mod schema;
-pub mod syntax;
-
-// Analysis
-pub mod sema;
-
-// Provers
-#[cfg(feature = "protocol")]
-pub mod protocol;
-
-// Host programs
-#[cfg(feature = "serde")]
-pub mod serde;
+#[doc(inline)]
+pub use darl_core::*;

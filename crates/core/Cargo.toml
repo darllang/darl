@@ -1,0 +1,33 @@
+[package]
+name = "darl-core"
+description = "The Darl language: values, diagnostics, schemas, syntax, and checking; use it through the darl crate"
+edition.workspace = true
+license.workspace = true
+readme.workspace = true
+repository.workspace = true
+version.workspace = true
+
+[features]
+conformance = ["dep:serde_json"]
+protocol = ["dep:serde_json"]
+serde = ["dep:serde"]
+
+[dependencies]
+indexmap = { workspace = true }
+num-bigint = { workspace = true }
+regex = { workspace = true }
+semver = { workspace = true }
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+# A path alone, so publishing drops it: darl-json depends on this crate.
+darl-json = { path = "../bridges/json" }
+proptest = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+
+[[test]]
+name = "serde"
+required-features = ["serde"]

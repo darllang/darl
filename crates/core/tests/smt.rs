@@ -2,10 +2,10 @@
 //! variables, the assumptions declared types give, and the reasons a
 //! residual or a query is refused.
 
-use darl::schema::Expr;
-use darl::sema::{CheckOutcome, Condition, Residual, Variable, check, residual_query};
-use darl::syntax::{parse, parse_predicate, parse_schema, print_expr};
-use darl::value::{Format, Source, SourceMap};
+use darl_core::schema::Expr;
+use darl_core::sema::{CheckOutcome, Condition, Residual, Variable, check, residual_query};
+use darl_core::syntax::{parse, parse_predicate, parse_schema, print_expr};
+use darl_core::value::{Format, Source, SourceMap};
 
 // ========================================================================
 // Helpers

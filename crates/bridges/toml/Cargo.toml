@@ -8,9 +8,9 @@ repository.workspace = true
 version.workspace = true
 
 [dependencies]
-darl = { workspace = true }
+darl-core = { workspace = true }
 toml_edit = { workspace = true }
 
 [dev-dependencies]
-darl = { workspace = true, features = ["conformance"] }
+darl-core = { workspace = true, features = ["conformance"] }
 darl-json = { path = "../json" }

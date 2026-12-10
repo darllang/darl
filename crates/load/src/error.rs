@@ -4,8 +4,8 @@
 use std::io;
 use std::path::PathBuf;
 
-use darl::sema::ImportError;
-use darl::syntax::AssignError;
+use darl_core::sema::ImportError;
+use darl_core::syntax::AssignError;
 use thiserror::Error;
 
 // ========================================================================

@@ -3,7 +3,7 @@
 //! as `!Ref`, strings a reader would take for another type are quoted, and
 //! typed literals and holes become their canonical strings.
 
-use darl::value::{Infinity, PathSegment, TypedValue, Unwritable, Value, ValueKind};
+use darl_core::value::{Infinity, PathSegment, TypedValue, Unwritable, Value, ValueKind};
 use yaml_rust2::{Yaml, YamlEmitter};
 
 // ========================================================================
@@ -197,8 +197,8 @@ fn refuse(path: &[PathSegment], reason: &str) -> Unwritable {
 
 #[cfg(test)]
 mod tests {
-    use darl::syntax::parse;
-    use darl::value::{Format, Source, SourceMap};
+    use darl_core::syntax::parse;
+    use darl_core::value::{Format, Source, SourceMap};
     use darl_json::parse_json;
 
     use crate::parse_yaml;

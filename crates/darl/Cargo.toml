@@ -1,6 +1,6 @@
 [package]
 name = "darl"
-description = "The Darl language: values, diagnostics, schemas, syntax, and checking"
+description = "Typed configuration: check Darl, JSON, TOML, YAML, or KDL against Darl schemas, as a library or the darl command"
 edition.workspace = true
 license.workspace = true
 readme.workspace = true
@@ -8,26 +8,40 @@ repository.workspace = true
 version.workspace = true
 
 [features]
-conformance = ["dep:serde_json"]
-protocol = ["dep:serde_json"]
-serde = ["dep:serde"]
+default = ["cli"]
+cli = [
+    "dep:clap",
+    "dep:color-eyre",
+    "dep:darl-json",
+    "dep:darl-kdl",
+    "dep:darl-load",
+    "dep:darl-toml",
+    "dep:darl-yaml",
+    "dep:indexmap",
+    "dep:semver",
+    "dep:serde_json",
+    "protocol",
+]
+protocol = ["darl-core/protocol"]
+serde = ["darl-core/serde"]
 
 [dependencies]
-indexmap = { workspace = true }
-num-bigint = { workspace = true }
-regex = { workspace = true }
-semver = { workspace = true }
-serde = { workspace = true, optional = true }
+clap = { workspace = true, optional = true }
+color-eyre = { workspace = true, optional = true }
+darl-core = { workspace = true }
+darl-json = { workspace = true, optional = true }
+darl-kdl = { workspace = true, optional = true }
+darl-load = { workspace = true, optional = true }
+darl-toml = { workspace = true, optional = true }
+darl-yaml = { workspace = true, optional = true }
+indexmap = { workspace = true, optional = true }
+semver = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
-thiserror = { workspace = true }
 
-[dev-dependencies]
-# A path alone, so publishing drops it: darl-json depends on this crate.
-darl-json = { path = "../bridges/json" }
-proptest = { workspace = true }
-serde = { workspace = true, features = ["derive"] }
-serde_json = { workspace = true }
+[[bin]]
+name = "darl"
+required-features = ["cli"]
 
 [[test]]
-name = "serde"
-required-features = ["serde"]
+name = "cli"
+required-features = ["cli"]

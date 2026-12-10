@@ -6,7 +6,7 @@
 use std::fmt::Display;
 use std::str::FromStr;
 
-use darl::value::{Object, TypedValue, Unwritable, Value, ValueKind};
+use darl_core::value::{Object, TypedValue, Unwritable, Value, ValueKind};
 use serde_json::{Map, Number, Value as JsonValue};
 
 // ========================================================================

@@ -20,7 +20,7 @@ Words a user defines should look and work like the ones the language provides.
 - [x] Every-item paths in predicates, such as `root.spec.containers[*].ports[*]`, so checks over any configuration can be written as Darl rules rather than in Rust.
 - [x] Traversal traits, `MapValue` for value trees and `VisitType` for schema types, replacing the recursion passes wrote for themselves.
 - [x] `VisitExpr` for predicate expressions, used by the validator, definition expansion, and the predicate checker. The evaluator and the printer still match on every expression, since each computes a result rather than visiting.
-- [x] Short names beside diagnostic codes, such as `DRL2004 unknown-key`, and a page per code: [crates/cli/docs/codes.md](crates/cli/docs/codes.md), printed by `darl explain`.
+- [x] Short names beside diagnostic codes, such as `DRL2004 unknown-key`, and a page per code: [crates/darl/docs/codes.md](crates/darl/docs/codes.md), printed by `darl explain`.
 - [x] SARIF output for CI code scanning: `--format sarif`.
 - [x] `darl export` to TOML and YAML, not only JSON.
 - [x] Extend the rounding lint: `DRL3002` warns about Darl and KDL integers beyond 64 bits as well as JSON and YAML ones beyond 2^53, and `DRL3006` about decimals no double holds.

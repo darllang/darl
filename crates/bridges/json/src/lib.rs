@@ -9,10 +9,10 @@ mod write;
 
 use std::ops::RangeInclusive;
 
-use darl::diagnostic::codes::{NESTING_TOO_DEEP, NUMBER_TOO_LONG};
-use darl::diagnostic::{Code, Diagnostic, Label, Read};
-use darl::value::limits::{MAX_NESTING_DEPTH, MAX_NUMBER_DIGITS};
-use darl::value::{
+use darl_core::diagnostic::codes::{NESTING_TOO_DEEP, NUMBER_TOO_LONG};
+use darl_core::diagnostic::{Code, Diagnostic, Label, Read};
+use darl_core::value::limits::{MAX_NESTING_DEPTH, MAX_NUMBER_DIGITS};
+use darl_core::value::{
     BigInt, Decimal, Format, Member, Object, Provenance, RuleId, SourceId, Span, Value, ValueKind,
     read_templates,
 };
@@ -532,7 +532,7 @@ impl<'a> Parser<'a> {
 
 #[cfg(test)]
 mod tests {
-    use darl::value::{Source, SourceMap};
+    use darl_core::value::{Source, SourceMap};
 
     use super::*;
 

@@ -5,13 +5,13 @@
 use std::mem;
 use std::path::PathBuf;
 
-use darl::diagnostic::{Code, Diagnostic, Severity};
-use darl::schema::Schema;
-use darl::sema::{
+use darl_core::diagnostic::{Code, Diagnostic, Severity};
+use darl_core::schema::Schema;
+use darl_core::sema::{
     CheckOutcome, Inline, check_with, load_schema, load_schema_text, validate_schema,
 };
-use darl::syntax::InlineTypes;
-use darl::value::{SourceMap, Value};
+use darl_core::syntax::InlineTypes;
+use darl_core::value::{SourceMap, Value};
 use darl_kdl::apply_schema;
 
 use super::error::{LoadError, Result};

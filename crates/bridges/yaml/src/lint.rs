@@ -3,8 +3,8 @@
 //! such as PyYAML, read as booleans or numbers. Each is a warning a caller
 //! may allow.
 
-use darl::diagnostic::{Code, Diagnostic, Label};
-use darl::value::{Value, ValueKind};
+use darl_core::diagnostic::{Code, Diagnostic, Label};
+use darl_core::value::{Value, ValueKind};
 
 use super::{Y6_OLD_BOOL, Y7_OLD_NUMBER};
 

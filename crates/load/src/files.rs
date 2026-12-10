@@ -4,10 +4,10 @@
 
 use std::path::{Path, PathBuf};
 
-use darl::diagnostic::{Diagnostic, Read};
-use darl::sema::{lint_layers, lint_value};
-use darl::syntax::{Document, InlineTypes, SchemaFile, parse, parse_schema_file};
-use darl::value::{Format, Source, SourceId, SourceMap, Value};
+use darl_core::diagnostic::{Diagnostic, Read};
+use darl_core::sema::{lint_layers, lint_value};
+use darl_core::syntax::{Document, InlineTypes, SchemaFile, parse, parse_schema_file};
+use darl_core::value::{Format, Source, SourceId, SourceMap, Value};
 use darl_json::{read_json, read_json_template};
 use darl_kdl::{KdlOptions, read_kdl_with};
 use darl_toml::{read_toml, read_toml_template};

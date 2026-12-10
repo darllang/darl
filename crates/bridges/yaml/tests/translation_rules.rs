@@ -1,8 +1,8 @@
 //! The YAML rule table in `docs/spec.md`, checked against this crate.
 
-use darl::diagnostic::Diagnostic;
-use darl::syntax::conformance::Suite;
-use darl::value::{Format, Provenance, SourceId, Span, Value, ValueKind};
+use darl_core::diagnostic::Diagnostic;
+use darl_core::syntax::conformance::Suite;
+use darl_core::value::{Format, Provenance, SourceId, Span, Value, ValueKind};
 use darl_json::to_json;
 use darl_yaml::{Y15_DOCUMENT, read_yaml_documents};
 

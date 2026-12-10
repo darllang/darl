@@ -1,8 +1,8 @@
 //! Arbitrary input must produce a document or an error, never a panic, and
 //! every error span must lie on character boundaries inside the input.
 
-use darl::syntax::{Document, SyntaxError};
-use darl::value::{Format, Source, SourceMap};
+use darl_core::syntax::{Document, SyntaxError};
+use darl_core::value::{Format, Source, SourceMap};
 use proptest::prelude::*;
 
 // ========================================================================
@@ -20,7 +20,7 @@ const INPUT_PATTERN: &str = r#"[a-fA-F0-9:._+/\-"\\{}\[\],# \n\tTZsmhiBu€é$@r
 fn parse(text: &str) -> Result<Document, SyntaxError> {
     let mut sources = SourceMap::new();
     let id = sources.add(Source::new("fuzz.darl", Format::Darl, text));
-    darl::syntax::parse(id, text)
+    darl_core::syntax::parse(id, text)
 }
 
 // ========================================================================

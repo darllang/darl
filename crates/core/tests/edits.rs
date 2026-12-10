@@ -1,7 +1,7 @@
 //! Edits by path keep every comment and the layout around them.
 
-use darl::syntax::edit::{EditError, push, remove, set};
-use darl::value::Path;
+use darl_core::syntax::edit::{EditError, push, remove, set};
+use darl_core::value::Path;
 
 // ========================================================================
 // Helpers
