@@ -52,40 +52,88 @@ bindings: ## Build the C, Python, and JavaScript bindings
 # but Python and JavaScript loads libdarl.so, so they run as written on
 # Linux. Perl needs FFI::Platypus on PERL5LIB, R needs jsonlite and testthat,
 # and PHP needs its FFI extension.
+# Every language binding with tests, each run by bindings-test-<language>.
+BINDING_LANGUAGES := c go ruby python js java csharp swift ocaml haskell d perl zig nim lua dart r julia elixir php
+
 bindings-test: bindings ## Test every language binding
+	$(MAKE) --no-print-directory $(addprefix bindings-test-,$(BINDING_LANGUAGES))
+
+# One binding's tests, against the libraries `bindings` built. CI runs
+# each in its own job.
+.PHONY: $(addprefix bindings-test-,$(BINDING_LANGUAGES))
+
+bindings-test-c:
 	mkdir -p $(BINDINGS_OUT)
 	cc -Wall -Wextra -Werror -std=c99 -I bindings/c bindings/c/example.c \
 		-L $(LIBRARY_DIR) -ldarl -o $(BINDINGS_OUT)/c-example
 	LD_LIBRARY_PATH=$(LIBRARY_DIR) $(BINDINGS_OUT)/c-example >/dev/null
+
+bindings-test-go:
 	cd bindings/go && CGO_LDFLAGS="-L$(LIBRARY_DIR)" LD_LIBRARY_PATH=$(LIBRARY_DIR) go test ./...
+
+bindings-test-ruby:
 	DARL_LIBRARY=$(LIBRARY_DIR)/libdarl.so ruby -w bindings/ruby/test/test_darl.rb
+
+bindings-test-python:
 	python3 -m pip install --quiet --no-deps --upgrade --target $(BINDINGS_OUT)/python \
 		$(BINDINGS_OUT)/wheels/darl-$(VERSION)-*.whl
 	cd bindings/python/tests && PYTHONPATH=$(CURDIR)/$(BINDINGS_OUT)/python python3 -m unittest
+
+bindings-test-js:
 	cd bindings/js && node --test test/darl.test.js
 	cd bindings/js && bun test test/darl.test.js
 	deno test --no-check --allow-read --allow-write --allow-env --allow-sys bindings/js/test/darl.test.js
 	deno test --no-check --allow-read bindings/js/test/web.test.mjs
+
+bindings-test-java:
 	DARL_LIBRARY=$(LIBRARY_DIR)/libdarl.so mvn --quiet --batch-mode -f bindings/java/pom.xml test
+
+bindings-test-csharp:
 	DARL_LIBRARY=$(LIBRARY_DIR)/libdarl.so dotnet test --nologo bindings/csharp/tests/DarlLang.Tests
+
+bindings-test-swift:
 	LD_LIBRARY_PATH=$(LIBRARY_DIR) swift test -Xlinker -L$(LIBRARY_DIR)
+
+bindings-test-ocaml:
 	LIBRARY_PATH=$(LIBRARY_DIR) LD_LIBRARY_PATH=$(LIBRARY_DIR) dune test --root bindings/ocaml
+
+bindings-test-haskell:
 	cd bindings/haskell && LD_LIBRARY_PATH=$(LIBRARY_DIR) cabal test --extra-lib-dirs=$(LIBRARY_DIR)
+
+bindings-test-d:
 	LIBRARY_PATH=$(LIBRARY_DIR) LD_LIBRARY_PATH=$(LIBRARY_DIR) dub test --root bindings/d
+
+bindings-test-perl:
 	DARL_LIBRARY=$(LIBRARY_DIR)/libdarl.so prove -I bindings/perl/lib bindings/perl/t
+
+bindings-test-zig:
 	cd bindings/zig && zig build test -Ddarl-lib-dir=$(LIBRARY_DIR)
+
+bindings-test-nim:
 	cd bindings/nim && DARL_LIBRARY=$(LIBRARY_DIR)/libdarl.so nimble test
+
+bindings-test-lua:
 	cd bindings/lua && luarocks --tree $(CURDIR)/$(BINDINGS_OUT)/lua make \
 		DARL_INCDIR=$(CURDIR)/bindings/c DARL_LIBDIR=$(LIBRARY_DIR)
 	cd bindings/lua && luarocks --tree $(CURDIR)/$(BINDINGS_OUT)/lua test
+
+bindings-test-dart:
 	cd bindings/dart && DARL_LIBRARY=$(LIBRARY_DIR)/libdarl.so dart test
+
+bindings-test-r:
 	mkdir -p $(BINDINGS_OUT)/r
 	LIBRARY_PATH=$(LIBRARY_DIR) LD_LIBRARY_PATH=$(LIBRARY_DIR) R CMD INSTALL --preclean --clean \
 		--no-docs --library=$(BINDINGS_OUT)/r bindings/r
 	R_LIBS=$(CURDIR)/$(BINDINGS_OUT)/r LD_LIBRARY_PATH=$(LIBRARY_DIR) Rscript -e \
 		'testthat::test_dir("bindings/r/tests/testthat", package = "darl", load_package = "installed", stop_on_failure = TRUE)'
+
+bindings-test-julia:
 	DARL_LIBRARY=$(LIBRARY_DIR)/libdarl.so julia --project=bindings/julia -e 'using Pkg; Pkg.test()'
+
+bindings-test-elixir:
 	cd bindings/elixir && mix test
+
+bindings-test-php:
 	composer --working-dir=bindings/php install --quiet
 	DARL_LIBRARY=$(LIBRARY_DIR)/libdarl.so bindings/php/vendor/bin/phpunit -c bindings/php/phpunit.xml.dist
 

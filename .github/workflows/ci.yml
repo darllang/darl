@@ -1,16 +1,58 @@
-# Runs only when started by hand: Actions > CI > Run workflow.
+# Runs only when started by hand: Actions > CI > Run workflow. Each job is
+# skipped when nothing it reads changed since it last passed on the branch;
+# tick "Run every job" to run them all anyway. Each step is a Makefile
+# target, so `make all editors-test bindings-test` checks the same locally.
 name: CI
 
 on:
   workflow_dispatch:
+    inputs:
+      full:
+        description: Run every job, even where nothing changed
+        type: boolean
+        default: false
+      bindings:
+        description: Test the language bindings too
+        type: boolean
+        default: false
+
+permissions:
+  # Reading earlier runs to find what changed since each job passed.
+  actions: read
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
 
 jobs:
-  check:
-    name: Format, lint, and test
+  changes:
+    name: Find what changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      bindings: ${{ steps.areas.outputs.bindings }}
+      editors: ${{ steps.areas.outputs.editors }}
+      rust: ${{ steps.areas.outputs.rust }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The whole history, to compare with the commit each job last passed on.
+          fetch-depth: 0
+      - id: areas
+        run: .github/scripts/changed-areas.sh
+        env:
+          BINDINGS: ${{ inputs.bindings }}
+          BRANCH: ${{ github.ref_name }}
+          FULL: ${{ inputs.full }}
+          GH_TOKEN: ${{ github.token }}
+
+  # Job names start with Rust, Editor, or Binding: the change check finds
+  # each area's earlier results by those prefixes.
+  rust:
+    name: "Rust: format, lint, test, and docs"
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     # The CLI tests start stand-in provers written as shell scripts.
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -20,9 +62,167 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - name: Format
-        run: cargo fmt --all --check
-      - name: Lint
-        run: cargo clippy --workspace --all-targets --all-features --locked
+      - name: Format and lint
+        run: make lint
       - name: Test
-        run: cargo test --workspace --all-features --locked
+        run: make test
+      - name: Docs
+        run: make doc
+      - name: Library without the command
+        run: cargo check -p darl --no-default-features --locked
+
+  editors:
+    name: Editor packages
+    needs: changes
+    if: needs.changes.outputs.editors == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tree-sitter grammar and VS Code extension
+        run: make editors-test
+
+  binding-libraries:
+    name: Binding libraries
+    needs: changes
+    if: needs.changes.outputs.bindings == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Read the pinned wasm-bindgen version
+        id: pins
+        run: >-
+          echo "wasm-bindgen=$(sed -n 's/^wasm-bindgen = "=\(.*\)"/\1/p'
+          crates/bindings/wasm/Cargo.toml)" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: maturin,wasm-bindgen@${{ steps.pins.outputs.wasm-bindgen }}
+      - name: C library, Python wheel, and WebAssembly module
+        run: make bindings
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binding-libraries
+          if-no-files-found: error
+          retention-days: 1
+          path: |
+            target/debug/libdarl.so
+            target/bindings/wheels/
+            bindings/js/pkg/
+            bindings/js/pkg-web/
+
+  bindings:
+    name: Binding (${{ matrix.language }})
+    needs: [changes, binding-libraries]
+    if: needs.changes.outputs.bindings == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The same list as BINDING_LANGUAGES in the Makefile.
+        language: [c, go, ruby, python, js, java, csharp, swift, ocaml, haskell,
+                   d, perl, zig, nim, lua, dart, r, julia, elixir, php]
+        include:
+          - language: ocaml
+            prefix: opam exec --
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: binding-libraries
+
+      - if: matrix.language == 'go'
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: bindings/go/go.mod
+      - if: matrix.language == 'ruby'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ruby
+      - if: matrix.language == 'python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - if: matrix.language == 'js'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: matrix.language == 'js'
+        uses: oven-sh/setup-bun@v2
+      - if: matrix.language == 'js'
+        uses: denoland/setup-deno@v2
+      - if: matrix.language == 'java'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 22
+          cache: maven
+      - if: matrix.language == 'csharp'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - if: matrix.language == 'ocaml'
+        uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5
+      - if: matrix.language == 'ocaml'
+        run: opam install --yes dune yojson
+      - if: matrix.language == 'haskell'
+        uses: haskell-actions/setup@v2
+        with:
+          ghc-version: latest
+          cabal-version: latest
+      - if: matrix.language == 'haskell'
+        run: cabal update
+      - if: matrix.language == 'd'
+        uses: dlang-community/setup-dlang@v2
+      - if: matrix.language == 'perl'
+        run: sudo apt-get install --yes libffi-platypus-perl libffi-checklib-perl
+      - if: matrix.language == 'zig'
+        uses: mlugg/setup-zig@v2
+        with:
+          # The minimum_zig_version in bindings/zig/build.zig.zon.
+          version: 0.17.1
+      - if: matrix.language == 'nim'
+        uses: jiro4989/setup-nim-action@v2
+        with:
+          nim-version: stable
+      - if: matrix.language == 'lua'
+        uses: leafo/gh-actions-lua@v11
+      - if: matrix.language == 'lua'
+        uses: leafo/gh-actions-luarocks@v5
+      - if: matrix.language == 'dart'
+        uses: dart-lang/setup-dart@v1
+      - if: matrix.language == 'r'
+        uses: r-lib/actions/setup-r@v2
+      - if: matrix.language == 'r'
+        uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          working-directory: bindings/r
+      - if: matrix.language == 'julia'
+        uses: julia-actions/setup-julia@v2
+      - if: matrix.language == 'elixir'
+        uses: erlef/setup-beam@v1
+        with:
+          otp-version: 27
+          elixir-version: 1.18
+      # The Elixir binding builds its native library with cargo.
+      - if: matrix.language == 'elixir'
+        uses: dtolnay/rust-toolchain@stable
+      - if: matrix.language == 'php'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.4
+          extensions: ffi
+          tools: composer
+
+      - name: Test
+        run: ${{ matrix.prefix }} make bindings-test-${{ matrix.language }}
