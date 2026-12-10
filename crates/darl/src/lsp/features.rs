@@ -1,16 +1,19 @@
-//! Hover and completion: the schema's answer for the place the cursor is,
-//! found by following the context's keys through the schema's types.
+//! Hover, completion, and definitions: the schema's answer for the place
+//! the cursor is, found by following the context's keys through the
+//! schema's types, or by a type name in a schema.
 
 use darl::schema::{
-    BuiltinType, Field, RecordType, Schema, TypeDecl, TypeExpr, TypeKind, prelude_type,
+    BuiltinType, Field, RecordType, Schema, TypeDecl, TypeExpr, TypeKind, prelude_names,
+    prelude_type,
 };
 use darl::syntax::{print_field_line, print_type_expr};
 use darl::value::Format;
 use lsp_types::{
-    CompletionItem, CompletionItemKind, CompletionItemLabelDetails, Hover, HoverContents,
+    CompletionItem, CompletionItemKind, CompletionItemLabelDetails, Hover, HoverContents, Location,
     MarkupContent, MarkupKind,
 };
 
+use super::analysis::{Loaded, location_of};
 use super::context::{Context, Step};
 
 // ========================================================================
@@ -21,6 +24,8 @@ const BOOLEANS: [&str; 2] = ["true", "false"];
 const CODE_FENCE: &str = "```";
 const SCHEMA_LANGUAGE: &str = "darl";
 const REQUIRED_DETAIL: &str = "required";
+const BUILTIN_DETAIL: &str = "builtin type";
+const PRELUDE_DETAIL: &str = "prelude type";
 
 // ========================================================================
 // Data Structures
@@ -43,8 +48,7 @@ pub(super) fn hover(schema: &Schema, context: &Context) -> Option<Hover> {
     if context.key.is_empty() {
         return None;
     }
-    let path: Vec<Step> = context.path.iter().chain(&context.key).cloned().collect();
-    let slot = slot_at(schema, &path)?;
+    let slot = slot_at(schema, &full_path(context))?;
     let mut lines = vec![match slot.field {
         Some((name, field)) => print_field_line(name, field),
         None => print_type_expr(slot.ty),
@@ -56,17 +60,23 @@ pub(super) fn hover(schema: &Schema, context: &Context) -> Option<Hover> {
             lines.push(format!("type {name} = {}", print_type_expr(&decl.ty)));
         }
     }
-    let value = format!(
-        "{CODE_FENCE}{SCHEMA_LANGUAGE}\n{}\n{CODE_FENCE}",
-        lines.join("\n")
-    );
-    Some(Hover {
-        contents: HoverContents::Markup(MarkupContent {
-            kind: MarkupKind::Markdown,
-            value,
-        }),
-        range: None,
-    })
+    Some(code_hover(&lines))
+}
+
+/// The type `name` in a schema: its declaration, or that it is builtin.
+/// Without a schema, which happens while it has errors, only builtin and
+/// prelude types are known.
+pub(super) fn type_hover(schema: Option<&Schema>, name: &str) -> Option<Hover> {
+    if BuiltinType::from_name(name).is_some() {
+        return Some(code_hover(&[format!("{name}  # {BUILTIN_DETAIL}")]));
+    }
+    let decl = schema
+        .and_then(|schema| schema.types.get(name))
+        .or_else(|| prelude_type(name))?;
+    Some(code_hover(&[format!(
+        "type {name} = {}",
+        print_type_expr(&decl.ty)
+    )]))
 }
 
 /// The keys the cursor's object may have, or, after a key, the values its
@@ -77,8 +87,7 @@ pub(super) fn completions(
     format: Format,
 ) -> Vec<CompletionItem> {
     if context.in_value {
-        let path: Vec<Step> = context.path.iter().chain(&context.key).cloned().collect();
-        return slot_at(schema, &path)
+        return slot_at(schema, &full_path(context))
             .map(|slot| value_completions(schema, slot.ty, format))
             .unwrap_or_default();
     }
@@ -93,6 +102,39 @@ pub(super) fn completions(
         .flat_map(|record| &record.fields)
         .map(|(name, field)| key_completion(schema, name, field, format))
         .collect()
+}
+
+/// Every type a schema may name: builtin, prelude, and its own.
+pub(super) fn type_completions(schema: Option<&Schema>) -> Vec<CompletionItem> {
+    let item = |label: &str, detail: String| CompletionItem {
+        label: label.to_owned(),
+        kind: Some(CompletionItemKind::CLASS),
+        detail: Some(detail),
+        ..CompletionItem::default()
+    };
+    let builtins =
+        BuiltinType::all().map(|builtin| item(builtin.name(), BUILTIN_DETAIL.to_owned()));
+    let prelude = prelude_names().map(|name| item(name, PRELUDE_DETAIL.to_owned()));
+    let declared = schema
+        .into_iter()
+        .flat_map(|schema| &schema.types)
+        .map(|(name, decl)| item(name, print_type_expr(&decl.ty)));
+    builtins.chain(prelude).chain(declared).collect()
+}
+
+/// Where the schema declares the field the cursor's line writes.
+pub(super) fn definition(loaded: &Loaded, context: &Context) -> Option<Location> {
+    if context.key.is_empty() {
+        return None;
+    }
+    let (_, field) = slot_at(&loaded.schema, &full_path(context))?.field?;
+    location_of(loaded, field.name_span)
+}
+
+/// Where the schema declares the type `name`; builtin and prelude types
+/// are declared in no file.
+pub(super) fn type_definition(loaded: &Loaded, name: &str) -> Option<Location> {
+    location_of(loaded, loaded.schema.types.get(name)?.name_span)
 }
 
 // ========================================================================
@@ -165,6 +207,11 @@ fn expand<'a>(schema: &'a Schema, ty: &'a TypeExpr) -> Option<&'a TypeExpr> {
         };
     }
     None
+}
+
+/// The keys from the top of the configuration to the cursor line's value.
+fn full_path(context: &Context) -> Vec<Step> {
+    context.path.iter().chain(&context.key).cloned().collect()
 }
 
 fn declaration<'a>(schema: &'a Schema, name: &str) -> Option<&'a TypeDecl> {
@@ -276,6 +323,21 @@ fn value_completions(schema: &Schema, ty: &TypeExpr, format: Format) -> Vec<Comp
         | TypeKind::Optional(_)
         | TypeKind::Record(_)
         | TypeKind::Refined(_) => Vec::new(),
+    }
+}
+
+/// `lines` of schema text as a hover.
+fn code_hover(lines: &[String]) -> Hover {
+    let value = format!(
+        "{CODE_FENCE}{SCHEMA_LANGUAGE}\n{}\n{CODE_FENCE}",
+        lines.join("\n")
+    );
+    Hover {
+        contents: HoverContents::Markup(MarkupContent {
+            kind: MarkupKind::Markdown,
+            value,
+        }),
+        range: None,
     }
 }
 

@@ -114,7 +114,7 @@ impl<'a> Checker<'a> {
             Diagnostic::error(UNKNOWN_KEY, format!("{}: unknown key", at(&key_path)))
                 .with_label(Label::at(member.key_provenance).with_message("not in the schema"));
         if let Some(suggestion) = closest(key, record.fields.keys().map(String::as_str)) {
-            diagnostic = diagnostic.with_note(format!("did you mean `{suggestion}`?"));
+            diagnostic = diagnostic.with_suggestion(suggestion);
         }
         diagnostic
     }

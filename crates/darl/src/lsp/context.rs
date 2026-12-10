@@ -18,6 +18,11 @@ const LIST_ITEM_MARK: &str = "- ";
 const YAML_DOCUMENT_MARK: &str = "---";
 const TOML_ARRAY_TABLE: (&str, &str) = ("[[", "]]");
 const TOML_TABLE: (&str, &str) = ("[", "]");
+/// What a schema line writes before a type: a field's `:`, a declaration's
+/// `=`, a union's `|`, a list's or map's `[`.
+const TYPE_STARTS: [char; 4] = [':', '=', '|', '['];
+const WHERE_KEYWORD: &str = "where";
+const DEF_KEYWORD: &str = "def";
 
 // ========================================================================
 // Data Structures
@@ -92,6 +97,31 @@ pub(super) fn context_at(text: &str, offset: usize, format: Format) -> Context {
         in_value,
         path,
     }
+}
+
+/// The name at byte `offset` of `text`, such as a type name in a schema.
+pub(super) fn word_at(text: &str, offset: usize) -> Option<&str> {
+    let start = text[..offset]
+        .rfind(|c: char| !is_word_char(c))
+        .map_or(0, |index| index + 1);
+    let end = text[offset..]
+        .find(|c: char| !is_word_char(c))
+        .map_or(text.len(), |index| offset + index);
+    (start < end).then(|| &text[start..end])
+}
+
+/// Whether byte `offset` of the schema `text` is where a type goes: after a
+/// field's `:`, a declaration's `=`, or inside a type, and not in a `where`
+/// clause or a definition.
+pub(super) fn in_type_position(text: &str, offset: usize) -> bool {
+    let line_start = text[..offset].rfind('\n').map_or(0, |newline| newline + 1);
+    let before = &text[line_start..offset];
+    let mut words = before.split_whitespace();
+    let is_definition = words.next() == Some(DEF_KEYWORD);
+    let in_predicate = before
+        .split(|c: char| !is_word_char(c))
+        .any(|word| word == WHERE_KEYWORD);
+    !is_definition && !in_predicate && before.contains(TYPE_STARTS)
 }
 
 // ========================================================================
@@ -317,6 +347,27 @@ mod tests {
             .iter()
             .map(|name| Step::Key((*name).to_owned()))
             .collect()
+    }
+
+    #[test]
+    fn test_in_type_position_after_a_type_start_and_before_where() {
+        // `^` marks the cursor, since `|` is a union here.
+        let at = |text: &str| {
+            let offset = text.find('^').unwrap();
+            in_type_position(&text.replace('^', ""), offset)
+        };
+        assert!(at("  port: ^"));
+        assert!(at("type Port = Int | ^"));
+        assert!(!at("  por^"), "a key goes here");
+        assert!(!at("  port: Int where it > ^"), "a predicate goes here");
+        assert!(!at("def even(n) = ^"));
+    }
+
+    #[test]
+    fn test_word_at_finds_a_name_with_dashes_around_the_cursor() {
+        let text = "port: K8s-Memory  ";
+        assert_eq!(word_at(text, 8), Some("K8s-Memory"));
+        assert_eq!(word_at(text, 17), None);
     }
 
     #[test]

@@ -123,13 +123,13 @@ The commands that write a file, `convert`, `export`, `infer-schema`, and `json-s
 
 `json-schema` writes a schema as JSON Schema 2020-12, so editors and validators that read JSON Schema, such as the YAML extension of VS Code, check configurations as they are typed: `darl json-schema app.schema.darl -o app.schema.json`. Each type becomes the JSON Schema that accepts what Darl reads from JSON, a `where` clause becomes `minimum`, `maxLength`, `pattern`, and the like where it only compares `it` with literals, and a clause that names another field is kept as a `$comment`, so `check-config` stays the full check.
 
-`lsp` runs a language server on standard input and output. It checks each open file as it is typed, shows a field's type, default, and `where` clause on hover, completes keys and enum members, and formats Darl files and schemas as `fmt` does. A Darl file names its schema with `#:schema`. JSON, TOML, YAML, and KDL files are checked only when the `schemas` setting gives them a schema, so the other files of a workspace are left alone; the setting maps a schema path to patterns matched from the workspace root, sent as initialization options or in the `darl` settings section:
+`lsp` runs a language server on standard input and output. It checks each open file as it is typed, shows a field's type, default, and `where` clause on hover, completes keys and enum members, goes from a key to its field in the schema and from a type name to its declaration, offers a fix for a misspelled key, type, or enum member, and formats Darl files and schemas as `fmt` does. In a schema it completes and describes type names. A Darl file names its schema with `#:schema`. JSON, TOML, YAML, and KDL files are checked only when the `schemas` setting gives them a schema, so the other files of a workspace are left alone; the setting maps a schema path to patterns matched from the workspace root, sent as initialization options or in the `darl` settings section:
 
 ```json
 { "schemas": { "app.schema.darl": ["deploy/*.yaml", "app.json"] } }
 ```
 
-The server reads schemas from disk, so saving a schema rechecks the open files it applies to.
+A schema open in the editor is read as the editor holds it, so editing it rechecks the open files it applies to before it is saved; other schemas are read from disk.
 
 `examples/` has two complete setups: `training` checks a distributed training job, and `service` combines a base file, a production overlay, holes, and environment variables.
 

@@ -186,7 +186,7 @@ impl Validator<'_> {
         let mut diagnostic = Diagnostic::error(UNKNOWN_TYPE, format!("unknown type `{name}`"))
             .with_label(schema_label(self.schema, ty.span));
         if let Some(suggestion) = closest(name, candidates.iter().map(String::as_str)) {
-            diagnostic = diagnostic.with_note(format!("did you mean `{suggestion}`?"));
+            diagnostic = diagnostic.with_suggestion(suggestion);
         }
         self.diagnostics.push(diagnostic);
     }

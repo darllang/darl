@@ -25,6 +25,10 @@ Words a user defines should look and work like the ones the language provides.
 - [x] `darl export` to TOML and YAML, not only JSON.
 - [x] Extend the rounding lint: `DRL3002` warns about Darl and KDL integers beyond 64 bits as well as JSON and YAML ones beyond 2^53, and `DRL3006` about decimals no double holds.
 - [x] Edits as path operations (set, remove, push) that keep the comments and layout of the file they change: `darl::syntax::edit`.
+- [x] `darl json-schema`: a schema as JSON Schema 2020-12, for editors and validators that read JSON Schema.
+- [x] `darl lsp`: a language server with diagnostics, hover, completion, go to definition, quick fixes, and formatting, reading open schemas from the editor.
+- [x] Editor packages: a tree-sitter grammar and a VS Code extension.
+- [ ] Prebuilt `darl` binaries for each release, so editors and CI need no Rust toolchain.
 
 ## Project
 

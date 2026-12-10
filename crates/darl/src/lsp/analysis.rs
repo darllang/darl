@@ -1,20 +1,24 @@
 //! What the server knows about one open file: its kind, its schema, and
 //! its diagnostics, from the text the editor holds rather than the file
-//! on disk.
+//! on disk, for the file and for any open schema it reads.
 
+use std::collections::HashMap;
 use std::error::Error;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use darl::diagnostic::{Diagnostic, Severity};
 use darl::schema::Schema;
 use darl::sema::{Inline, load_schema, load_schema_text, validate_schema};
-use darl::value::{Format, SourceMap};
+use darl::value::{Format, SourceMap, Span};
 use darl_load::{
-    ConfigSource, ConfigText, Evaluation, LoadError, Reading, Request, SchemaSource, evaluate,
+    ConfigSource, ConfigText, Evaluation, LoadError, Reading, Request, SchemaSource, SchemaText,
+    evaluate,
 };
 use globset::{Glob, GlobSet, GlobSetBuilder};
-use lsp_types::{Diagnostic as LspDiagnostic, DiagnosticSeverity, NumberOrString, Range};
-use serde_json::Value as Json;
+use lsp_types::{
+    Diagnostic as LspDiagnostic, DiagnosticSeverity, Location, NumberOrString, Range, Url,
+};
+use serde_json::{Value as Json, json};
 
 use super::position::range_of;
 use crate::fmt::is_schema;
@@ -29,6 +33,10 @@ const SCHEMA_DIRECTIVE: &str = "#:schema";
 const COMMENT_MARK: &str = "#";
 /// The settings key mapping schema files to the files they check.
 const SCHEMAS_SETTING: &str = "schemas";
+/// The key of a diagnostic's data holding the text that fixes it.
+pub(super) const REPLACEMENT_KEY: &str = "replacement";
+/// The quotes a key or string may be written in; a fix keeps them.
+const QUOTES: [char; 2] = ['"', '\''];
 
 // ========================================================================
 // Data Structures
@@ -41,6 +49,12 @@ pub(super) enum Kind {
     Schema,
 }
 
+/// A schema and the sources its spans point into.
+pub(super) struct Loaded {
+    pub(super) schema: Schema,
+    pub(super) sources: SourceMap,
+}
+
 /// The client's settings: which schema checks the JSON, TOML, YAML, and
 /// KDL files that cannot name one themselves.
 #[derive(Default)]
@@ -48,6 +62,15 @@ pub(super) struct Settings {
     /// Where relative schema paths and patterns start.
     root: Option<PathBuf>,
     schemas: Vec<(PathBuf, GlobSet)>,
+}
+
+/// The editor's open files and the client's settings: what checking reads
+/// in place of the disk.
+#[derive(Default)]
+pub(super) struct Workspace {
+    /// The editor's text of each open file.
+    pub(super) documents: HashMap<Url, String>,
+    pub(super) settings: Settings,
 }
 
 // ========================================================================
@@ -91,7 +114,7 @@ impl Settings {
                     set.add(Glob::new(pattern).ok()?);
                 }
                 let path = match &root {
-                    Some(root) => root.join(schema),
+                    Some(root) => normalize(&root.join(schema)),
                     None => PathBuf::from(schema),
                 };
                 Some((path, set.build().ok()?))
@@ -115,24 +138,75 @@ impl Settings {
 }
 
 // ========================================================================
+// Workspace
+// ========================================================================
+
+impl Workspace {
+    /// The editor's text of the file at `path`, when it is open.
+    fn open_text(&self, path: &Path) -> Option<&str> {
+        let uri = Url::from_file_path(path).ok()?;
+        self.documents.get(&uri).map(String::as_str)
+    }
+
+    /// The schema at `path`, as the editor holds it when it is open.
+    fn schema_source(&self, path: &Path) -> SchemaSource {
+        match self.open_text(path) {
+            Some(text) => SchemaSource::Text(SchemaText {
+                name: path.display().to_string(),
+                text: text.to_owned(),
+            }),
+            None => SchemaSource::File(path.to_owned()),
+        }
+    }
+
+    /// The schema at `path`, from the editor's text when it is open; none
+    /// while it has errors.
+    fn load(&self, path: &Path) -> Option<Loaded> {
+        match self.open_text(path) {
+            Some(text) => parse_schema(path, text),
+            None => {
+                let mut sources = SourceMap::new();
+                let schema = load_schema(&mut sources, path, None).ok()?.ok()?;
+                Some(Loaded { schema, sources })
+            }
+        }
+    }
+}
+
+// ========================================================================
 // Schemas
 // ========================================================================
 
 /// The schema that checks the configuration `text` at `path`: the one its
-/// `#:schema` line names, or the settings assign. A schema with errors
-/// gives none.
+/// `#:schema` line names, or the settings assign.
 pub(super) fn schema_of(
     path: &Path,
     text: &str,
     format: Format,
-    settings: &Settings,
-) -> Option<Schema> {
-    let schema_path = schema_path(path, text, format, settings)?;
-    let mut sources = SourceMap::new();
-    load_schema(&mut sources, &schema_path, None).ok()?.ok()
+    workspace: &Workspace,
+) -> Option<Loaded> {
+    workspace.load(&schema_path(path, text, format, &workspace.settings)?)
 }
 
-fn schema_path(path: &Path, text: &str, format: Format, settings: &Settings) -> Option<PathBuf> {
+/// The schema file `text` at `path`; none while it has errors.
+pub(super) fn parse_schema(path: &Path, text: &str) -> Option<Loaded> {
+    let mut sources = SourceMap::new();
+    let name = path.display().to_string();
+    let inline = Inline {
+        origin: &name,
+        text,
+    };
+    let schema = load_schema_text(&mut sources, inline, None).ok()?.ok()?;
+    Some(Loaded { schema, sources })
+}
+
+/// The path of the schema that checks the configuration `text` at `path`.
+pub(super) fn schema_path(
+    path: &Path,
+    text: &str,
+    format: Format,
+    settings: &Settings,
+) -> Option<PathBuf> {
     if format != Format::Darl {
         return settings.schema_for(path).map(Path::to_owned);
     }
@@ -144,7 +218,41 @@ fn schema_path(path: &Path, text: &str, format: Format, settings: &Settings) -> 
         .find_map(|line| line.strip_prefix(SCHEMA_DIRECTIVE))?
         .trim();
     let directory = path.parent().unwrap_or(Path::new(""));
-    Some(directory.join(written))
+    Some(normalize(&directory.join(written)))
+}
+
+/// Whether byte `offset` of `text` is on a `#:schema` line.
+pub(super) fn on_schema_directive(text: &str, offset: usize) -> bool {
+    let line_start = text[..offset].rfind('\n').map_or(0, |newline| newline + 1);
+    text[line_start..]
+        .trim_start()
+        .starts_with(SCHEMA_DIRECTIVE)
+}
+
+/// Where `span` of the schema is, in whichever file of it holds the span.
+pub(super) fn location_of(loaded: &Loaded, span: Span) -> Option<Location> {
+    let (id, local) = loaded.schema.locate(span);
+    let source = loaded.sources.get(id);
+    Some(Location {
+        uri: Url::from_file_path(source.name()).ok()?,
+        range: range_of(source.text(), local.start, local.end),
+    })
+}
+
+/// `path` with `.` and `..` resolved by name, as editors name open files.
+fn normalize(path: &Path) -> PathBuf {
+    let mut normal = PathBuf::new();
+    for component in path.components() {
+        match component {
+            Component::CurDir => {}
+            Component::ParentDir if normal.pop() => {}
+            Component::ParentDir
+            | Component::Normal(_)
+            | Component::Prefix(_)
+            | Component::RootDir => normal.push(component),
+        }
+    }
+    normal
 }
 
 // ========================================================================
@@ -156,13 +264,13 @@ pub(super) fn diagnostics(
     path: &Path,
     text: &str,
     kind: Kind,
-    settings: &Settings,
+    workspace: &Workspace,
 ) -> Vec<LspDiagnostic> {
     let name = path.display().to_string();
     let mut sources = SourceMap::new();
     let found = match kind {
         Kind::Schema => schema_problems(&mut sources, &name, text),
-        Kind::Config(format) => config_problems(&mut sources, path, &name, text, format, settings),
+        Kind::Config(format) => config_problems(&mut sources, path, &name, text, format, workspace),
     };
     match found {
         Ok(found) => found
@@ -196,20 +304,16 @@ fn config_problems(
     name: &str,
     text: &str,
     format: Format,
-    settings: &Settings,
+    workspace: &Workspace,
 ) -> Result<Vec<Diagnostic>, LoadError> {
     // A Darl file names its own schema. Another file is left alone unless
     // the settings give it one, since most JSON and YAML files in a
     // workspace are not Darl configurations.
-    let schema = match format {
-        Format::Darl => None,
-        Format::Env | Format::Json | Format::Kdl | Format::Toml | Format::Yaml => {
-            match settings.schema_for(path) {
-                Some(schema) => Some(SchemaSource::File(schema.to_owned())),
-                None => return Ok(Vec::new()),
-            }
-        }
-    };
+    let schema_path = schema_path(path, text, format, &workspace.settings);
+    if format != Format::Darl && schema_path.is_none() {
+        return Ok(Vec::new());
+    }
+    let schema = schema_path.map(|schema| workspace.schema_source(&schema));
     let request = Request {
         configs: vec![ConfigSource::Text(ConfigText {
             format,
@@ -260,6 +364,21 @@ fn to_lsp(diagnostic: &Diagnostic, sources: &SourceMap, name: &str, text: &str) 
     for note in &diagnostic.notes {
         message.push_str(&format!("\nnote: {note}"));
     }
+    // A suggestion replaces the text at the first label, so it is a fix
+    // only when that label is in this file.
+    let fix = diagnostic
+        .suggestion
+        .as_deref()
+        .zip(
+            diagnostic
+                .labels
+                .first()
+                .filter(|label| Some(*label) == own),
+        )
+        .map(|(suggestion, label)| {
+            let written = &text[label.span.start..label.span.end];
+            json!({ REPLACEMENT_KEY: requote(written, suggestion) })
+        });
     LspDiagnostic {
         code: Some(NumberOrString::String(diagnostic.code.to_string())),
         message,
@@ -272,7 +391,20 @@ fn to_lsp(diagnostic: &Diagnostic, sources: &SourceMap, name: &str, text: &str) 
             Severity::Warning => DiagnosticSeverity::WARNING,
         }),
         source: Some(SOURCE.to_owned()),
+        data: fix,
         ..LspDiagnostic::default()
+    }
+}
+
+/// `replacement` in the quotes `written` has, if any, so a fix to a quoted
+/// JSON key or YAML string stays quoted.
+fn requote(written: &str, replacement: &str) -> String {
+    let mut chars = written.chars();
+    match (chars.next(), chars.next_back()) {
+        (Some(open), Some(close)) if open == close && QUOTES.contains(&open) => {
+            format!("{open}{replacement}{close}")
+        }
+        _ => replacement.to_owned(),
     }
 }
 
@@ -295,8 +427,6 @@ fn error_chain(error: &dyn Error) -> String {
 mod tests {
     use std::fs;
 
-    use serde_json::json;
-
     use super::*;
 
     #[test]
@@ -307,10 +437,16 @@ mod tests {
         let config = root.join("deploy").join("app.json");
         let kind = kind_of(&config).unwrap();
         let text = "{\"port\": \"80\"}";
-        let unassigned = Settings::new(Some(root.clone()), None);
+        let unassigned = Workspace {
+            settings: Settings::new(Some(root.clone()), None),
+            ..Workspace::default()
+        };
         assert!(diagnostics(&config, text, kind, &unassigned).is_empty());
         let mapping = json!({ "schemas": { "app.schema.darl": "deploy/*.json" } });
-        let assigned = Settings::new(Some(root.clone()), Some(&mapping));
+        let assigned = Workspace {
+            settings: Settings::new(Some(root.clone()), Some(&mapping)),
+            ..Workspace::default()
+        };
         let found = diagnostics(&config, text, kind, &assigned);
         assert_eq!(found.len(), 1, "{found:?}");
         assert_eq!(

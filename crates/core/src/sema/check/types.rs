@@ -247,7 +247,7 @@ impl<'a> Checker<'a> {
         );
         let mut error = self.mismatch(NOT_IN_ENUM, message, value, ty);
         if let Some(suggestion) = closest(text, members.iter().map(String::as_str)) {
-            error = error.with_note(format!("did you mean `{suggestion}`?"));
+            error = error.with_suggestion(suggestion);
         }
         Checked::failed(value, path, error)
     }

@@ -1,15 +1,17 @@
 //! The `lsp` command: a language server over standard input and output.
-//! It checks open files as they are typed, shows a field's type and
-//! constraint on hover, completes keys and enum members, and formats Darl
-//! files. Darl files name their schema with `#:schema`; JSON, TOML, YAML,
-//! and KDL files get one from the `schemas` setting.
+//! It checks open files as they are typed, against the editor's text of
+//! any open schema; shows a field's type and constraint on hover; completes
+//! keys, enum members, and type names; goes to a field's or type's
+//! declaration; fixes misspelled names; and formats Darl files. Darl files
+//! name their schema with `#:schema`; JSON, TOML, YAML, and KDL files get
+//! one from the `schemas` setting.
 //!
 //! # Architecture
 //!
 //! - `position`: byte offsets to editor positions and back
 //! - `context`: where the cursor is, read from the text
 //! - `analysis`: an open file's kind, schema, and diagnostics
-//! - `features`: hover and completion from the schema
+//! - `features`: hover, completion, and definitions from the schema
 
 mod analysis;
 mod context;
@@ -26,19 +28,28 @@ use lsp_types::notification::{
     DidChangeConfiguration, DidChangeTextDocument, DidCloseTextDocument, DidOpenTextDocument,
     DidSaveTextDocument, Notification as _, PublishDiagnostics,
 };
-use lsp_types::request::{Completion, Formatting, HoverRequest, Request as _};
+use lsp_types::request::{
+    CodeActionRequest, Completion, Formatting, GotoDefinition, HoverRequest, Request as _,
+};
 use lsp_types::{
-    CompletionItem, CompletionOptions, CompletionParams, CompletionResponse,
-    Diagnostic as LspDiagnostic, DidChangeConfigurationParams, DidChangeTextDocumentParams,
-    DidCloseTextDocumentParams, DidOpenTextDocumentParams, DocumentFormattingParams, Hover,
-    HoverParams, HoverProviderCapability, InitializeParams, OneOf, PublishDiagnosticsParams,
+    CodeAction, CodeActionKind, CodeActionOrCommand, CodeActionParams,
+    CodeActionProviderCapability, CompletionItem, CompletionOptions, CompletionParams,
+    CompletionResponse, Diagnostic as LspDiagnostic, DidChangeConfigurationParams,
+    DidChangeTextDocumentParams, DidCloseTextDocumentParams, DidOpenTextDocumentParams,
+    DocumentFormattingParams, GotoDefinitionParams, GotoDefinitionResponse, Hover, HoverParams,
+    HoverProviderCapability, InitializeParams, Location, OneOf, PublishDiagnosticsParams, Range,
     ServerCapabilities, TextDocumentPositionParams, TextDocumentSyncCapability,
-    TextDocumentSyncKind, TextEdit, Url,
+    TextDocumentSyncKind, TextEdit, Url, WorkspaceEdit,
 };
 
-use self::analysis::{Kind, Settings, diagnostics, kind_of, schema_of};
-use self::context::context_at;
-use self::features::{completions, hover};
+use self::analysis::{
+    Kind, REPLACEMENT_KEY, Settings, Workspace, diagnostics, kind_of, on_schema_directive,
+    parse_schema, schema_of, schema_path,
+};
+use self::context::{context_at, in_type_position, word_at};
+use self::features::{
+    completions, definition, hover, type_completions, type_definition, type_hover,
+};
 use self::position::{offset_at, range_of};
 use super::Result;
 use super::fmt::{Outcome, format_text};
@@ -56,11 +67,9 @@ const SETTINGS_SECTION: &str = "darl";
 
 struct Server<'a> {
     connection: &'a Connection,
-    /// The editor's text of each open file.
-    documents: HashMap<Url, String>,
     /// Where relative schema paths and patterns start.
     root: Option<PathBuf>,
-    settings: Settings,
+    workspace: Workspace,
 }
 
 /// An open file the server reads.
@@ -87,7 +96,9 @@ pub(crate) fn run() -> Result<ExitCode> {
 /// Answers the client on `connection` until it shuts the server down.
 fn serve(connection: &Connection) -> Result<()> {
     let capabilities = ServerCapabilities {
+        code_action_provider: Some(CodeActionProviderCapability::Simple(true)),
         completion_provider: Some(CompletionOptions::default()),
+        definition_provider: Some(OneOf::Left(true)),
         document_formatting_provider: Some(OneOf::Left(true)),
         hover_provider: Some(HoverProviderCapability::Simple(true)),
         text_document_sync: Some(TextDocumentSyncCapability::Kind(TextDocumentSyncKind::FULL)),
@@ -125,11 +136,14 @@ impl<'a> Server<'a> {
             .map(|folder| &folder.uri)
             .or(params.root_uri.as_ref());
         let root = root_uri.and_then(|uri| uri.to_file_path().ok());
+        let settings = Settings::new(root.clone(), params.initialization_options.as_ref());
         Self {
             connection,
-            documents: HashMap::new(),
-            settings: Settings::new(root.clone(), params.initialization_options.as_ref()),
             root,
+            workspace: Workspace {
+                documents: HashMap::new(),
+                settings,
+            },
         }
     }
 
@@ -153,6 +167,15 @@ impl<'a> Server<'a> {
                 let params: DocumentFormattingParams = serde_json::from_value(request.params)?;
                 Response::new_ok(id, self.format(&params.text_document.uri)?)
             }
+            GotoDefinition::METHOD => {
+                let params: GotoDefinitionParams = serde_json::from_value(request.params)?;
+                let found = self.definition(&params.text_document_position_params);
+                Response::new_ok(id, found.map(GotoDefinitionResponse::Scalar))
+            }
+            CodeActionRequest::METHOD => {
+                let params: CodeActionParams = serde_json::from_value(request.params)?;
+                Response::new_ok(id, fixes(&params))
+            }
             method => Response::new_err(
                 id,
                 ErrorCode::MethodNotFound as i32,
@@ -164,21 +187,66 @@ impl<'a> Server<'a> {
     }
 
     fn hover(&self, at: &TextDocumentPositionParams) -> Option<Hover> {
-        let (open, format) = self.config(&at.text_document.uri)?;
-        let schema = schema_of(&open.path, open.text, format, &self.settings)?;
+        let open = self.open(&at.text_document.uri)?;
         let offset = offset_at(open.text, at.position);
-        hover(&schema, &context_at(open.text, offset, format))
+        match open.kind {
+            Kind::Config(format) => {
+                let loaded = schema_of(&open.path, open.text, format, &self.workspace)?;
+                hover(&loaded.schema, &context_at(open.text, offset, format))
+            }
+            Kind::Schema => {
+                let loaded = parse_schema(&open.path, open.text);
+                type_hover(
+                    loaded.as_ref().map(|loaded| &loaded.schema),
+                    word_at(open.text, offset)?,
+                )
+            }
+        }
     }
 
     fn completions(&self, at: &TextDocumentPositionParams) -> Option<Vec<CompletionItem>> {
-        let (open, format) = self.config(&at.text_document.uri)?;
-        let schema = schema_of(&open.path, open.text, format, &self.settings)?;
+        let open = self.open(&at.text_document.uri)?;
         let offset = offset_at(open.text, at.position);
-        Some(completions(
-            &schema,
-            &context_at(open.text, offset, format),
-            format,
-        ))
+        match open.kind {
+            Kind::Config(format) => {
+                let loaded = schema_of(&open.path, open.text, format, &self.workspace)?;
+                let context = context_at(open.text, offset, format);
+                Some(completions(&loaded.schema, &context, format))
+            }
+            Kind::Schema => {
+                if !in_type_position(open.text, offset) {
+                    return None;
+                }
+                let loaded = parse_schema(&open.path, open.text);
+                Some(type_completions(
+                    loaded.as_ref().map(|loaded| &loaded.schema),
+                ))
+            }
+        }
+    }
+
+    /// The declaration of the field a configuration's line writes, the
+    /// schema a `#:schema` line names, or the type a schema names.
+    fn definition(&self, at: &TextDocumentPositionParams) -> Option<Location> {
+        let open = self.open(&at.text_document.uri)?;
+        let offset = offset_at(open.text, at.position);
+        match open.kind {
+            Kind::Config(format) if on_schema_directive(open.text, offset) => {
+                let target = schema_path(&open.path, open.text, format, &self.workspace.settings)?;
+                Some(Location {
+                    uri: Url::from_file_path(target).ok()?,
+                    range: Range::default(),
+                })
+            }
+            Kind::Config(format) => {
+                let loaded = schema_of(&open.path, open.text, format, &self.workspace)?;
+                definition(&loaded, &context_at(open.text, offset, format))
+            }
+            Kind::Schema => {
+                let loaded = parse_schema(&open.path, open.text)?;
+                type_definition(&loaded, word_at(open.text, offset)?)
+            }
+        }
     }
 
     /// The edit that lays a Darl file out as `darl fmt` does; none when it
@@ -213,8 +281,10 @@ impl<'a> Server<'a> {
                 let params: DidOpenTextDocumentParams =
                     serde_json::from_value(notification.params)?;
                 let document = params.text_document;
-                self.documents.insert(document.uri.clone(), document.text);
-                self.publish(&document.uri)?;
+                self.workspace
+                    .documents
+                    .insert(document.uri.clone(), document.text);
+                self.publish_changed(&document.uri)?;
             }
             DidChangeTextDocument::METHOD => {
                 let params: DidChangeTextDocumentParams =
@@ -222,18 +292,22 @@ impl<'a> Server<'a> {
                 // Changes come whole, as the server asks.
                 if let Some(change) = params.content_changes.into_iter().last() {
                     let uri = params.text_document.uri;
-                    self.documents.insert(uri.clone(), change.text);
-                    self.publish(&uri)?;
+                    self.workspace.documents.insert(uri.clone(), change.text);
+                    self.publish_changed(&uri)?;
                 }
             }
             DidCloseTextDocument::METHOD => {
                 let params: DidCloseTextDocumentParams =
                     serde_json::from_value(notification.params)?;
                 let uri = params.text_document.uri;
-                self.documents.remove(&uri);
-                self.send_diagnostics(uri, Vec::new())?;
+                self.workspace.documents.remove(&uri);
+                self.send_diagnostics(uri.clone(), Vec::new())?;
+                // The files a closed schema checks now read it from disk.
+                if is_schema_uri(&uri) {
+                    self.publish_all()?;
+                }
             }
-            // A saved schema changes what the files it checks report.
+            // A schema saved elsewhere, or imported, may have changed.
             DidSaveTextDocument::METHOD => self.publish_all()?,
             DidChangeConfiguration::METHOD => {
                 let params: DidChangeConfigurationParams =
@@ -242,7 +316,7 @@ impl<'a> Server<'a> {
                     .settings
                     .get(SETTINGS_SECTION)
                     .unwrap_or(&params.settings);
-                self.settings = Settings::new(self.root.clone(), Some(section));
+                self.workspace.settings = Settings::new(self.root.clone(), Some(section));
                 self.publish_all()?;
             }
             _ => {}
@@ -250,8 +324,18 @@ impl<'a> Server<'a> {
         Ok(())
     }
 
+    /// Rechecks the file at `uri`, and every open file when it is a schema,
+    /// since the files it checks read the editor's text of it.
+    fn publish_changed(&self, uri: &Url) -> Result<()> {
+        if is_schema_uri(uri) {
+            self.publish_all()
+        } else {
+            self.publish(uri)
+        }
+    }
+
     fn publish_all(&self) -> Result<()> {
-        for uri in self.documents.keys() {
+        for uri in self.workspace.documents.keys() {
             self.publish(uri)?;
         }
         Ok(())
@@ -261,7 +345,7 @@ impl<'a> Server<'a> {
         let Some(open) = self.open(uri) else {
             return Ok(());
         };
-        let found = diagnostics(&open.path, open.text, open.kind, &self.settings);
+        let found = diagnostics(&open.path, open.text, open.kind, &self.workspace);
         self.send_diagnostics(uri.clone(), found)
     }
 
@@ -285,18 +369,49 @@ impl<'a> Server<'a> {
         Some(Open {
             kind: kind_of(&path)?,
             path,
-            text: self.documents.get(uri)?,
+            text: self.workspace.documents.get(uri)?,
         })
     }
+}
 
-    /// The open configuration at `uri`, with its format.
-    fn config(&self, uri: &Url) -> Option<(Open<'_>, Format)> {
-        let open = self.open(uri)?;
-        match open.kind {
-            Kind::Config(format) => Some((open, format)),
-            Kind::Schema => None,
-        }
-    }
+// ========================================================================
+// Helpers
+// ========================================================================
+
+/// A fix for each diagnostic in the request that carries a replacement:
+/// the name a misspelled key, type, or enum member was probably meant to be.
+fn fixes(params: &CodeActionParams) -> Vec<CodeActionOrCommand> {
+    params
+        .context
+        .diagnostics
+        .iter()
+        .filter_map(|diagnostic| {
+            let new_text = diagnostic.data.as_ref()?.get(REPLACEMENT_KEY)?.as_str()?;
+            let edit = TextEdit {
+                range: diagnostic.range,
+                new_text: new_text.to_owned(),
+            };
+            let changes = HashMap::from([(params.text_document.uri.clone(), vec![edit])]);
+            Some(CodeActionOrCommand::CodeAction(CodeAction {
+                title: format!("Change to {new_text}"),
+                kind: Some(CodeActionKind::QUICKFIX),
+                diagnostics: Some(vec![diagnostic.clone()]),
+                edit: Some(WorkspaceEdit {
+                    changes: Some(changes),
+                    ..WorkspaceEdit::default()
+                }),
+                is_preferred: Some(true),
+                ..CodeAction::default()
+            }))
+        })
+        .collect()
+}
+
+fn is_schema_uri(uri: &Url) -> bool {
+    uri.to_file_path()
+        .ok()
+        .and_then(|path| kind_of(&path))
+        .is_some_and(|kind| kind == Kind::Schema)
 }
 
 // ========================================================================
@@ -340,6 +455,22 @@ mod tests {
             self.connection.sender.send(notification.into()).unwrap();
         }
 
+        /// The diagnostics the server publishes next for `uri`.
+        fn diagnostics_for(&self, uri: &Url) -> Vec<Json> {
+            loop {
+                if let Message::Notification(notification) =
+                    self.connection.receiver.recv().unwrap()
+                    && notification.method == PublishDiagnostics::METHOD
+                    && notification.params["uri"] == uri.as_str()
+                {
+                    return notification.params["diagnostics"]
+                        .as_array()
+                        .unwrap()
+                        .clone();
+                }
+            }
+        }
+
         /// The diagnostics the server publishes next.
         fn diagnostics(&self) -> Vec<Json> {
             loop {
@@ -356,11 +487,8 @@ mod tests {
         }
     }
 
-    #[test]
-    fn test_server_checks_hovers_completes_and_formats_an_open_file() {
-        let dir = std::env::temp_dir().join(format!("darl-lsp-{}", std::process::id()));
-        fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join("app.schema.darl"), SCHEMA).unwrap();
+    /// A server on its own thread, initialized, and its client.
+    fn start() -> (Client, thread::JoinHandle<Result<()>>) {
         let (server_side, client_side) = Connection::memory();
         let server = thread::spawn(move || serve(&server_side));
         let mut client = Client {
@@ -369,6 +497,93 @@ mod tests {
         };
         client.request(Initialize::METHOD, json!({ "capabilities": {} }));
         client.notify(Initialized::METHOD, json!({}));
+        (client, server)
+    }
+
+    fn stop(mut client: Client, server: thread::JoinHandle<Result<()>>) {
+        client.request(Shutdown::METHOD, Json::Null);
+        client.notify(Exit::METHOD, Json::Null);
+        server.join().unwrap().unwrap();
+    }
+
+    fn position(uri: &Url, line: u32, character: u32) -> Json {
+        json!({ "textDocument": { "uri": uri }, "position": { "line": line, "character": character } })
+    }
+
+    #[test]
+    fn test_server_reads_open_schemas_goes_to_definitions_and_fixes_names() {
+        let dir = std::env::temp_dir().join(format!("darl-lsp-defs-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("app.schema.darl"), SCHEMA).unwrap();
+        let (mut client, server) = start();
+        let config = Url::from_file_path(dir.join("app.darl")).unwrap();
+        let text = "#:schema ./app.schema.darl\n\nmode: fast\nprot: 1\n";
+        client.notify(
+            DidOpenTextDocument::METHOD,
+            json!({ "textDocument": { "uri": config, "languageId": "darl", "version": 1, "text": text } }),
+        );
+        let found = client.diagnostics_for(&config);
+        let unknown = found
+            .iter()
+            .find(|diagnostic| diagnostic["code"] == "DRL2004")
+            .expect("prot is an unknown key");
+        let actions = client.request(
+            CodeActionRequest::METHOD,
+            json!({
+                "textDocument": { "uri": config },
+                "range": unknown["range"],
+                "context": { "diagnostics": [unknown] },
+            }),
+        );
+        let edit = &actions[0]["edit"]["changes"][config.as_str()][0];
+        assert_eq!(edit["newText"], "port");
+        assert_eq!(edit["range"]["start"]["line"], 3);
+
+        // Hover, go to `mode`'s field, and to the schema from its line.
+        let found = client.request(GotoDefinition::METHOD, position(&config, 2, 1));
+        let schema_uri = Url::from_file_path(dir.join("app.schema.darl")).unwrap();
+        assert_eq!(found["uri"], schema_uri.as_str());
+        assert_eq!(found["range"]["start"]["line"], 4, "mode: Mode");
+        let found = client.request(GotoDefinition::METHOD, position(&config, 0, 3));
+        assert_eq!(found["uri"], schema_uri.as_str());
+
+        // Opening the schema with `port` renamed to `prot` clears the error
+        // before the schema is saved.
+        let edited = SCHEMA.replace("port:", "prot:");
+        client.notify(
+            DidOpenTextDocument::METHOD,
+            json!({ "textDocument": { "uri": schema_uri, "languageId": "darl", "version": 1, "text": edited } }),
+        );
+        let found = client.diagnostics_for(&config);
+        assert!(found.is_empty(), "{found:?}");
+
+        // In the schema: a type's hover, its declaration, and type names.
+        let hovered = client.request(HoverRequest::METHOD, position(&schema_uri, 4, 7));
+        let shown = hovered["contents"]["value"].as_str().unwrap();
+        assert!(shown.contains("type Mode = enum { fast, safe }"), "{shown}");
+        let found = client.request(GotoDefinition::METHOD, position(&schema_uri, 4, 7));
+        assert_eq!(found["range"]["start"]["line"], 2, "type Mode");
+        let completed = client.request(Completion::METHOD, position(&schema_uri, 4, 6));
+        let labels: Vec<&str> = completed
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|item| item["label"].as_str().unwrap())
+            .collect();
+        for name in ["Int", "K8sCpu", "Mode"] {
+            assert!(labels.contains(&name), "{name} in {labels:?}");
+        }
+
+        stop(client, server);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn test_server_checks_hovers_completes_and_formats_an_open_file() {
+        let dir = std::env::temp_dir().join(format!("darl-lsp-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("app.schema.darl"), SCHEMA).unwrap();
+        let (mut client, server) = start();
         let uri = Url::from_file_path(dir.join("app.darl")).unwrap();
         let text = "#:schema ./app.schema.darl\n\nmode:   fast\nport: 0\n";
         client.notify(
@@ -380,7 +595,7 @@ mod tests {
         assert_eq!(found[0]["code"], "DRL2001");
         assert_eq!(found[0]["range"]["start"]["line"], 3);
 
-        let at = |line: u32, character: u32| json!({ "textDocument": { "uri": uri }, "position": { "line": line, "character": character } });
+        let at = |line, character| position(&uri, line, character);
         let hovered = client.request(HoverRequest::METHOD, at(3, 1));
         let shown = hovered["contents"]["value"].as_str().unwrap();
         assert!(shown.contains("port: Int where it > 0"), "{shown}");
@@ -399,9 +614,7 @@ mod tests {
         let new_text = edits[0]["newText"].as_str().unwrap();
         assert!(new_text.contains("mode: fast\n"), "{new_text}");
 
-        client.request(Shutdown::METHOD, Json::Null);
-        client.notify(Exit::METHOD, Json::Null);
-        server.join().unwrap().unwrap();
+        stop(client, server);
         fs::remove_dir_all(&dir).unwrap();
     }
 }

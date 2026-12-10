@@ -19,6 +19,10 @@ pub struct Diagnostic {
     pub message: String,
     pub notes: Vec<String>,
     pub severity: Severity,
+    /// What the text at the first label was probably meant to be, such as
+    /// the field a misspelled key names; an editor can offer it as a fix.
+    /// Boxed, so a diagnostic stays small enough to return as an error.
+    pub suggestion: Option<Box<str>>,
 }
 
 /// A stable code such as `DRL2004`, with a short name such as
@@ -112,6 +116,7 @@ impl Diagnostic {
             message: message.into(),
             notes: Vec::new(),
             severity,
+            suggestion: None,
         }
     }
 
@@ -134,6 +139,15 @@ impl Diagnostic {
     /// Adds a line of context printed after the locations.
     pub fn with_note(mut self, note: impl Into<String>) -> Self {
         self.notes.push(note.into());
+        self
+    }
+
+    /// Suggests `replacement` for the text at the first label, which must
+    /// be the misspelled name alone, and says so in a note.
+    pub fn with_suggestion(mut self, replacement: impl Into<String>) -> Self {
+        let replacement = replacement.into();
+        self.notes.push(format!("did you mean `{replacement}`?"));
+        self.suggestion = Some(replacement.into_boxed_str());
         self
     }
 }
