@@ -1,0 +1,142 @@
+==================
+Entries, blocks, and dotted keys
+==================
+
+#:schema ./server.schema.darl
+
+name: "api"
+server.api {
+  port: 8080, timeout: 30s
+  route."/users" { handler: users }
+}
+
+---
+
+(source_file
+  (directive
+    (directive_name)
+    (directive_value))
+  (entry
+    (key_path
+      (identifier))
+    (string
+      (string_content)))
+  (block
+    (key_path
+      (identifier)
+      (identifier))
+    (object
+      (entry
+        (key_path
+          (identifier))
+        (number))
+      (entry
+        (key_path
+          (identifier))
+        (quantity))
+      (block
+        (key_path
+          (identifier)
+          (string
+            (string_content)))
+        (object
+          (entry
+            (key_path
+              (identifier))
+            (reference
+              (identifier))))))))
+
+==================
+Lists, inline objects, annotations, and holes
+==================
+
+tags: [a, -inf, 1.5e3, -2]
+bucket: @Ref "logs-${ENV}"
+limits: { rps: 100 }
+raw: r#"say "hi""#
+replicas: ${REPLICAS}
+
+---
+
+(source_file
+  (entry
+    (key_path
+      (identifier))
+    (list
+      (reference
+        (identifier))
+      (symbol)
+      (number)
+      (number)))
+  (entry
+    (key_path
+      (identifier))
+    (annotated
+      (annotation
+        (annotation_name))
+      (string
+        (string_content)
+        (hole
+          (hole_name)))))
+  (entry
+    (key_path
+      (identifier))
+    (object
+      (entry
+        (key_path
+          (identifier))
+        (number))))
+  (entry
+    (key_path
+      (identifier))
+    (raw_string))
+  (entry
+    (key_path
+      (identifier))
+    (hole
+      (hole_name))))
+
+==================
+Reserved words as keys
+==================
+
+version: "1.4.0"
+type: "service"
+
+---
+
+(source_file
+  (entry
+    (key_path
+      (identifier))
+    (string
+      (string_content)))
+  (entry
+    (key_path
+      (identifier))
+    (string
+      (string_content))))
+
+==================
+A document that is one list
+==================
+
+[
+  { id: 1 }
+  { id: 2 }
+]
+
+---
+
+(source_file
+  (list
+    (object
+      (entry
+        (key_path
+          (identifier))
+        (number)))
+    (object
+      (entry
+        (key_path
+          (identifier))
+        (number)))))

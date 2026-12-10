@@ -1,6 +1,6 @@
 # Everyday tasks and the release steps; CI runs the same checks.
 
-.PHONY: build release all help lint test doc bindings bindings-test release-checks pre-publish publish
+.PHONY: build release all help lint test doc bindings bindings-test editors-test release-checks pre-publish publish
 
 # The `darl` binary, from the darl package. A plain `make` builds it
 # unoptimized, for development.
@@ -91,6 +91,14 @@ bindings-test: bindings ## Test every language binding
 
 # The version being released, read from the workspace Cargo.toml.
 VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+
+# The editor packages: the tree-sitter grammar's corpus and highlight tests,
+# which regenerate the parser first, and the VS Code extension's TextMate
+# grammar. Needs npm and a C compiler.
+editors-test: ## Test the tree-sitter grammar and the VS Code extension
+	cd editors/tree-sitter-darl && npm install --no-audit --no-fund --silent \
+		&& npx tree-sitter generate && npx tree-sitter test
+	cd editors/vscode && npm install --no-audit --no-fund --silent && npm test
 
 # The crates other crates depend on, each pinned to VERSION in the workspace
 # Cargo.toml.

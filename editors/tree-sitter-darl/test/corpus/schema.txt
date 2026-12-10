@@ -1,0 +1,136 @@
+==================
+Declarations and fields
+==================
+
+type Port = Int where 1 <= it <= 65535
+type Mode = enum { fast, safe }
+import "./common.schema.darl"
+
+server {
+  port: Port @env("PORT") = 8080
+  cert: String? where tls ==> present(it)
+  route: {[String]: Route}
+  limits? { rps: Int, ... }
+}
+
+---
+
+(source_file
+  (type_declaration
+    (type_name)
+    (reference
+      (identifier))
+    (where_clause
+      (binary_expression
+        (binary_expression
+          (number)
+          (reference
+            (identifier)))
+        (number))))
+  (type_declaration
+    (type_name)
+    (enum_type
+      (identifier)
+      (identifier)))
+  (import
+    (string
+      (string_content)))
+  (block
+    (key_path
+      (identifier))
+    (object
+      (entry
+        (key_path
+          (identifier))
+        (reference
+          (identifier))
+        (env_annotation
+          (annotation_name)
+          (string
+            (string_content)))
+        (number))
+      (entry
+        (key_path
+          (identifier))
+        (optional_type
+          (reference
+            (identifier)))
+        (where_clause
+          (binary_expression
+            (reference
+              (identifier))
+            (call
+              (identifier)
+              (arguments
+                (reference
+                  (identifier)))))))
+      (entry
+        (key_path
+          (identifier))
+        (map_type
+          (reference
+            (identifier))
+          (reference
+            (identifier))))
+      (block
+        (key_path
+          (identifier))
+        (object
+          (entry
+            (key_path
+              (identifier))
+            (reference
+              (identifier)))
+          (rest))))))
+
+==================
+Definitions, quantifiers, and every
+==================
+
+def even(n) = n % 2 == 0
+routes: [Route] where all(r in it[*].timeout: r <= 30s)
+cpu: Quantity units { "": 1, m: 0.001 }
+
+---
+
+(source_file
+  (def_declaration
+    (identifier)
+    (parameters
+      (identifier))
+    (binary_expression
+      (binary_expression
+        (reference
+          (identifier))
+        (number))
+      (number)))
+  (entry
+    (key_path
+      (identifier))
+    (list
+      (reference
+        (identifier)))
+    (where_clause
+      (call
+        (identifier)
+        (arguments
+          (reference
+            (identifier))
+          (every
+            (reference
+              (identifier))
+            (identifier))
+          (binary_expression
+            (reference
+              (identifier))
+            (quantity))))))
+  (entry
+    (key_path
+      (identifier))
+    (quantity_type
+      (identifier)
+      (units
+        (string)
+        (number)
+        (identifier)
+        (number)))))

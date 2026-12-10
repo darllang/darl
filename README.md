@@ -133,6 +133,15 @@ The server reads schemas from disk, so saving a schema rechecks the open files i
 
 `examples/` has two complete setups: `training` checks a distributed training job, and `service` combines a base file, a production overlay, holes, and environment variables.
 
+## Editors
+
+`editors/` has two packages built on `darl lsp`:
+
+- [VS Code](editors/vscode/README.md): highlighting, and the server's diagnostics, hover, completion, and formatting, with a `darl.schemas` setting for JSON, TOML, and YAML files.
+- [tree-sitter](editors/tree-sitter-darl/README.md): a grammar for data files and schemas, with highlight queries, for Neovim, Helix, Zed, and other editors that read tree-sitter grammars. These editors start `darl lsp` as they start any language server.
+
+`make editors-test` runs both packages' tests. They are not yet published to their registries.
+
 ## Use Darl from other languages
 
 Applications in twenty languages, among them C, C#, Go, Java, JavaScript and TypeScript, Python, Ruby, and Swift, can load a configuration, check it against its schema, and read it as native data, with the same checks and diagnostics as `darl check-config`:

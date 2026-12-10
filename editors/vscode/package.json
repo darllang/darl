@@ -1,0 +1,75 @@
+{
+  "name": "darl",
+  "displayName": "Darl",
+  "description": "Darl typed configuration: highlighting, and checks, hover, completion, and formatting from the darl language server",
+  "version": "0.0.1",
+  "publisher": "darllang",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/darllang/darl",
+    "directory": "editors/vscode"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Programming Languages", "Linters", "Formatters"],
+  "keywords": ["darl", "configuration", "schema", "yaml", "toml"],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:darl",
+    "onLanguage:json",
+    "onLanguage:toml",
+    "onLanguage:yaml"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "darl",
+        "aliases": ["Darl", "darl"],
+        "extensions": [".darl"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "darl",
+        "scopeName": "source.darl",
+        "path": "./syntaxes/darl.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Darl",
+      "properties": {
+        "darl.path": {
+          "type": "string",
+          "default": "darl",
+          "markdownDescription": "The `darl` command to run as `darl lsp`; install it with `cargo install darl`."
+        },
+        "darl.schemas": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "array", "items": { "type": "string" } }
+            ]
+          },
+          "markdownDescription": "Schemas for JSON, TOML, YAML, and KDL files: each schema path maps to the glob patterns of the files it checks, relative to the workspace folder, as `{\"app.schema.darl\": [\"deploy/*.yaml\"]}`. Darl files name their schema with `#:schema`."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test test/grammar.test.js",
+    "package": "vsce package --skip-license"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.2.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.1.0"
+  }
+}

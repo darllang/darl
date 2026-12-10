@@ -92,3 +92,8 @@ __pycache__/
 /bindings/php/composer.lock
 /bindings/php/.phpunit.cache/
 /bindings/php/.phpunit.result.cache
+
+# Editors: npm installs and packed extensions. The grammar's generated
+# src/ is committed, so editors build it without the tree-sitter CLI.
+/editors/*/node_modules/
+/editors/vscode/*.vsix

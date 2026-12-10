@@ -1,0 +1,19 @@
+# A comment
+# <- comment
+type Port = Int where 1 <= it
+# <- keyword
+#    ^ type
+#           ^ type.builtin
+#               ^ keyword
+#                          ^ variable.builtin
+server {
+# <- property
+  port: Port @env("PORT") = 8080
+  #     ^ type
+  #          ^ attribute
+  #                         ^ number
+  mode: enum { fast, safe }
+  #            ^ constant
+  url: String where len(it) > 0
+  #                 ^ function.builtin
+}
