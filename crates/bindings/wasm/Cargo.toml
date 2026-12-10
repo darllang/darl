@@ -1,0 +1,19 @@
+[package]
+name = "darl-wasm"
+description = "Darl compiled to WebAssembly, for the JavaScript package"
+edition.workspace = true
+license.workspace = true
+publish = false
+repository.workspace = true
+version.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+test = false
+
+[dependencies]
+darl-binding = { path = "../core" }
+# Pinned to the `wasm-bindgen` command that generates the JavaScript glue,
+# which must match it exactly.
+wasm-bindgen = "=0.2.130"

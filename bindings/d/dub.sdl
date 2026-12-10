@@ -1,0 +1,7 @@
+name "darl"
+description "Load configurations checked against a Darl schema"
+homepage "https://github.com/darllang/darl"
+license "MIT OR Apache-2.0"
+targetType "library"
+targetPath "build"
+libs "darl"

@@ -1,0 +1,46 @@
+cabal-version: 3.0
+name:          darl
+version:       0.0.1
+synopsis:      Load configurations checked against a Darl schema
+description:
+  Loads configurations written in Darl, JSON, TOML, YAML, or KDL, checks
+  them against a Darl schema, and returns them as aeson values with
+  defaults filled in, through the darl C library.
+
+homepage:      https://github.com/darllang/darl
+license:       MIT OR Apache-2.0
+category:      Configuration
+build-type:    Simple
+extra-doc-files: README.md
+
+common warnings
+  ghc-options: -Wall
+
+library
+  import:           warnings
+  exposed-modules:  Darl
+  hs-source-dirs:   src
+  default-language: Haskell2010
+  extra-libraries:  darl
+  build-depends:
+    , aeson       >=2.0 && <2.3
+    , base        >=4.14 && <5
+    , bytestring  >=0.10 && <0.13
+    , containers  >=0.6 && <0.8
+    , text        >=1.2 && <2.2
+
+test-suite darl-test
+  import:           warnings
+  type:             exitcode-stdio-1.0
+  main-is:          Main.hs
+  hs-source-dirs:   test
+  default-language: Haskell2010
+  build-depends:
+    , aeson
+    , base
+    , containers
+    , darl
+    , filepath    >=1.4 && <1.6
+    , hspec       >=2.7 && <2.12
+    , temporary   >=1.3 && <1.4
+    , text

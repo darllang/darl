@@ -1,0 +1,35 @@
+{
+  "name": "@darllang/darl",
+  "version": "0.0.1",
+  "description": "Load and check Darl, JSON, TOML, YAML, and KDL configurations against Darl schemas",
+  "license": "MIT OR Apache-2.0",
+  "homepage": "https://darl-lang.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/darllang/darl.git",
+    "directory": "bindings/js"
+  },
+  "type": "commonjs",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./web": { "types": "./web.d.ts", "default": "./web.js" }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "web.js",
+    "web.d.ts",
+    "pkg/darl_wasm.js",
+    "pkg/darl_wasm_bg.wasm",
+    "pkg-web/darl_wasm.js",
+    "pkg-web/darl_wasm_bg.wasm"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/darl.test.js"
+  }
+}

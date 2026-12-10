@@ -1,0 +1,31 @@
+{
+    "name": "darllang/darl",
+    "description": "Load configurations and check them against a Darl schema",
+    "type": "library",
+    "license": ["MIT", "Apache-2.0"],
+    "homepage": "https://darl-lang.org",
+    "support": {
+        "source": "https://github.com/darllang/darl"
+    },
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12"
+    },
+    "autoload": {
+        "psr-4": {
+            "Darl\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Darl\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}

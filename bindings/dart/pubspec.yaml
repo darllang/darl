@@ -1,0 +1,13 @@
+name: darl
+description: Load configurations and check them against a Darl schema, through the darl C library.
+version: 0.0.1
+repository: https://github.com/darllang/darl/tree/main/bindings/dart
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  ffi: ^2.1.0
+
+dev_dependencies:
+  test: ^1.25.0

@@ -1,0 +1,17 @@
+[package]
+name = "darl-c"
+description = "The C API for Darl: one call that loads and checks a configuration"
+edition.workspace = true
+license.workspace = true
+publish = false
+repository.workspace = true
+version.workspace = true
+
+[lib]
+# `libdarl.so`, `libdarl.dylib`, `darl.dll`, and `libdarl.a`, so C code
+# links with `-ldarl`.
+name = "darl"
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+darl-binding = { path = "../core" }

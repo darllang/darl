@@ -121,6 +121,18 @@ The commands that write a file, `convert`, `export`, and `infer-schema`, take `-
 
 `examples/` has two complete setups: `training` checks a distributed training job, and `service` combines a base file, a production overlay, holes, and environment variables.
 
+## Use Darl from other languages
+
+Applications in twenty languages, among them C, C#, Go, Java, JavaScript and TypeScript, Python, Ruby, and Swift, can load a configuration, check it against its schema, and read it as native data, with the same checks and diagnostics as `darl check-config`:
+
+```python
+import darl
+
+config = darl.load("app.toml", schema="app.schema.darl")
+```
+
+The [bindings guide](bindings/README.md) shows each language and the JSON request every binding shares. They are not yet published to their package registries; build them with `make bindings`.
+
 ## Specification
 
 - [Getting started](docs/guide.md): a walk from installing Darl to checking your own files.
@@ -138,7 +150,8 @@ crates/
 ├── darl/      darl: the language, with values, syntax, schemas, checking
 ├── bridges/   files of other formats into Darl values, and values back out
 ├── load/      darl-load: loading files or text, layering, and checking them
-└── cli/       darl-cli: the `darl` command
+├── cli/       darl-cli: the `darl` command
+└── bindings/  the Rust side of the bindings for other languages, not published
 ```
 
 | Crate         | Role                                                   |

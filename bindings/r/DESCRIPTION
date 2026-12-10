@@ -1,0 +1,15 @@
+Package: darl
+Title: Load Configurations Checked Against a Darl Schema
+Version: 0.0.1
+Authors@R: person("The Darl authors", email = "darl@darl-lang.org", role = c("aut", "cre"))
+Description: Loads configurations written in Darl, JSON, TOML, YAML, or KDL,
+    checks them against a Darl schema, and returns them as R lists with
+    defaults filled in. Calls the darl C library, the same Rust code as the
+    darl command, so it reports the same diagnostics.
+License: MIT + file LICENSE | Apache License 2.0
+URL: https://github.com/darllang/darl
+Encoding: UTF-8
+SystemRequirements: libdarl, the darl C library
+Imports: jsonlite
+Suggests: testthat (>= 3.0.0), withr
+Config/testthat/edition: 3

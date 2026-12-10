@@ -1,0 +1,2 @@
+# libdarl must be where the linker looks, such as LIBRARY_PATH.
+PKG_LIBS = -ldarl

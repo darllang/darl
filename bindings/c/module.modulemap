@@ -1,0 +1,5 @@
+module CDarl [system] {
+    header "darl.h"
+    link "darl"
+    export *
+}

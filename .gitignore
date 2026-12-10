@@ -1,1 +1,94 @@
+# Rust build output, which also holds every binding's built library and
+# test installs (target/bindings).
 /target
+
+# Python bytecode, anywhere.
+__pycache__/
+
+# Swift: SwiftPM builds beside the root Package.swift.
+/.build/
+/.swiftpm/
+
+# Python: `maturin develop` writes the native module into the package.
+/bindings/python/python/darl/_native*.so
+/bindings/python/python/darl/_native*.pyd
+/bindings/python/.venv/
+/bindings/python/.pytest_cache/
+
+# JavaScript: npm installs and packs (pkg/ and pkg-web/ are ignored in
+# bindings/js/.gitignore).
+/bindings/js/node_modules/
+/bindings/js/*.tgz
+
+# Ruby
+/bindings/ruby/*.gem
+
+# Java
+/bindings/java/target/
+
+# C#
+/bindings/csharp/**/bin/
+/bindings/csharp/**/obj/
+/bindings/csharp/**/TestResults/
+/bindings/csharp/**/*.nupkg
+
+# OCaml
+/bindings/ocaml/_build/
+/bindings/ocaml/*.install
+
+# Haskell
+/bindings/haskell/dist-newstyle/
+/bindings/haskell/.stack-work/
+/bindings/haskell/cabal.project.local*
+
+# D
+/bindings/d/build/
+/bindings/d/.dub/
+
+# Perl: what `perl Makefile.PL && make` writes in place.
+/bindings/perl/Makefile
+/bindings/perl/MYMETA.*
+/bindings/perl/blib/
+/bindings/perl/pm_to_blib
+/bindings/perl/Darl-*.tar.gz
+
+# Zig
+/bindings/zig/.zig-cache/
+/bindings/zig/zig-out/
+
+# Nim: `nim c -r` leaves the test binary beside its source.
+/bindings/nim/nimcache/
+/bindings/nim/tests/test_darl
+
+# Lua: `luarocks make` builds in place.
+/bindings/lua/darl.o
+/bindings/lua/darl/
+/bindings/lua/lua_modules/
+/bindings/lua/*.rock
+
+# Dart: a library commits no lock file.
+/bindings/dart/.dart_tool/
+/bindings/dart/build/
+/bindings/dart/pubspec.lock
+
+# R: in-place builds and `R CMD build` / `R CMD check` output.
+/bindings/r/src/*.o
+/bindings/r/src/*.so
+/bindings/r/darl_*.tar.gz
+/bindings/r/darl.Rcheck/
+/bindings/r/.Rhistory
+
+# Julia: a package commits no manifest.
+/bindings/julia/Manifest.toml
+
+# Elixir
+/bindings/elixir/_build/
+/bindings/elixir/deps/
+/bindings/elixir/*.ez
+/bindings/elixir/darl-*.tar
+
+# PHP: a library commits no lock file.
+/bindings/php/vendor/
+/bindings/php/composer.lock
+/bindings/php/.phpunit.cache/
+/bindings/php/.phpunit.result.cache

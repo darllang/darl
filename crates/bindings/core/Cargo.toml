@@ -1,0 +1,14 @@
+[package]
+name = "darl-binding"
+description = "The JSON request and result every Darl language binding shares"
+edition.workspace = true
+license.workspace = true
+publish = false
+repository.workspace = true
+version.workspace = true
+
+[dependencies]
+darl = { workspace = true }
+darl-json = { workspace = true }
+darl-load = { workspace = true }
+serde_json = { workspace = true }

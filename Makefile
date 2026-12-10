@@ -1,6 +1,6 @@
 # Everyday tasks and the release steps; CI runs the same checks.
 
-.PHONY: build release all help lint test doc release-checks pre-publish publish
+.PHONY: build release all help lint test doc bindings bindings-test release-checks pre-publish publish
 
 # The `darl` binary, from the darl-cli package. A plain `make` builds it
 # unoptimized, for development.
@@ -27,9 +27,67 @@ test: ## Run every test
 	cargo test --workspace --all-features --locked
 
 # The library documentation, warnings failing. `--lib` because the `darl`
-# binary would write its docs over the `darl` library's.
+# binary would write its docs over the `darl` library's, and no darl-c for
+# its `darl` C library.
 doc: ## Build the library docs
-	RUSTDOCFLAGS="-D warnings" cargo doc --workspace --lib --all-features --no-deps --locked
+	RUSTDOCFLAGS="-D warnings" cargo doc --workspace --lib --exclude darl-c --all-features --no-deps --locked
+
+# Where binding builds and tests write, under target/.
+BINDINGS_OUT := target/bindings
+LIBRARY_DIR := $(CURDIR)/target/debug
+
+# Every language binding: the C library, which Go and Ruby load, the Python
+# wheel, and the WebAssembly module with its Node and browser glue. Needs
+# maturin and a wasm-bindgen command matching darl-wasm's pinned version.
+bindings: ## Build the C, Python, and JavaScript bindings
+	cargo build -p darl-c --locked
+	cd bindings/python && maturin build --quiet --out $(CURDIR)/$(BINDINGS_OUT)/wheels
+	cargo build -p darl-wasm --target wasm32-unknown-unknown --release --locked
+	wasm-bindgen --target nodejs --out-dir bindings/js/pkg \
+		target/wasm32-unknown-unknown/release/darl_wasm.wasm
+	wasm-bindgen --target web --out-dir bindings/js/pkg-web \
+		target/wasm32-unknown-unknown/release/darl_wasm.wasm
+
+# Each binding's tests, against the libraries `bindings` built. Every step
+# but Python and JavaScript loads libdarl.so, so they run as written on
+# Linux. Perl needs FFI::Platypus on PERL5LIB, R needs jsonlite and testthat,
+# and PHP needs its FFI extension.
+bindings-test: bindings ## Test every language binding
+	mkdir -p $(BINDINGS_OUT)
+	cc -Wall -Wextra -Werror -std=c99 -I bindings/c bindings/c/example.c \
+		-L $(LIBRARY_DIR) -ldarl -o $(BINDINGS_OUT)/c-example
+	LD_LIBRARY_PATH=$(LIBRARY_DIR) $(BINDINGS_OUT)/c-example >/dev/null
+	cd bindings/go && CGO_LDFLAGS="-L$(LIBRARY_DIR)" LD_LIBRARY_PATH=$(LIBRARY_DIR) go test ./...
+	DARL_LIBRARY=$(LIBRARY_DIR)/libdarl.so ruby -w bindings/ruby/test/test_darl.rb
+	python3 -m pip install --quiet --no-deps --upgrade --target $(BINDINGS_OUT)/python \
+		$(BINDINGS_OUT)/wheels/darl-$(VERSION)-*.whl
+	cd bindings/python/tests && PYTHONPATH=$(CURDIR)/$(BINDINGS_OUT)/python python3 -m unittest
+	cd bindings/js && node --test test/darl.test.js
+	cd bindings/js && bun test test/darl.test.js
+	deno test --no-check --allow-read --allow-write --allow-env --allow-sys bindings/js/test/darl.test.js
+	deno test --no-check --allow-read bindings/js/test/web.test.mjs
+	DARL_LIBRARY=$(LIBRARY_DIR)/libdarl.so mvn --quiet --batch-mode -f bindings/java/pom.xml test
+	DARL_LIBRARY=$(LIBRARY_DIR)/libdarl.so dotnet test --nologo bindings/csharp/tests/DarlLang.Tests
+	LD_LIBRARY_PATH=$(LIBRARY_DIR) swift test -Xlinker -L$(LIBRARY_DIR)
+	LIBRARY_PATH=$(LIBRARY_DIR) LD_LIBRARY_PATH=$(LIBRARY_DIR) dune test --root bindings/ocaml
+	cd bindings/haskell && LD_LIBRARY_PATH=$(LIBRARY_DIR) cabal test --extra-lib-dirs=$(LIBRARY_DIR)
+	LIBRARY_PATH=$(LIBRARY_DIR) LD_LIBRARY_PATH=$(LIBRARY_DIR) dub test --root bindings/d
+	DARL_LIBRARY=$(LIBRARY_DIR)/libdarl.so prove -I bindings/perl/lib bindings/perl/t
+	cd bindings/zig && zig build test -Ddarl-lib-dir=$(LIBRARY_DIR)
+	cd bindings/nim && DARL_LIBRARY=$(LIBRARY_DIR)/libdarl.so nimble test
+	cd bindings/lua && luarocks --tree $(CURDIR)/$(BINDINGS_OUT)/lua make \
+		DARL_INCDIR=$(CURDIR)/bindings/c DARL_LIBDIR=$(LIBRARY_DIR)
+	cd bindings/lua && luarocks --tree $(CURDIR)/$(BINDINGS_OUT)/lua test
+	cd bindings/dart && DARL_LIBRARY=$(LIBRARY_DIR)/libdarl.so dart test
+	mkdir -p $(BINDINGS_OUT)/r
+	LIBRARY_PATH=$(LIBRARY_DIR) LD_LIBRARY_PATH=$(LIBRARY_DIR) R CMD INSTALL --preclean --clean \
+		--no-docs --library=$(BINDINGS_OUT)/r bindings/r
+	R_LIBS=$(CURDIR)/$(BINDINGS_OUT)/r LD_LIBRARY_PATH=$(LIBRARY_DIR) Rscript -e \
+		'testthat::test_dir("bindings/r/tests/testthat", package = "darl", load_package = "installed", stop_on_failure = TRUE)'
+	DARL_LIBRARY=$(LIBRARY_DIR)/libdarl.so julia --project=bindings/julia -e 'using Pkg; Pkg.test()'
+	cd bindings/elixir && mix test
+	composer --working-dir=bindings/php install --quiet
+	DARL_LIBRARY=$(LIBRARY_DIR)/libdarl.so bindings/php/vendor/bin/phpunit -c bindings/php/phpunit.xml.dist
 
 # The version being released, read from the workspace Cargo.toml.
 VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)

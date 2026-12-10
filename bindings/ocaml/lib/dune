@@ -1,0 +1,8 @@
+(library
+ (name darl)
+ (public_name darl)
+ (libraries yojson)
+ (foreign_stubs
+  (language c)
+  (names darl_stubs))
+ (c_library_flags -ldarl))

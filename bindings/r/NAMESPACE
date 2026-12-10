@@ -1,0 +1,4 @@
+useDynLib(darl, .registration = TRUE)
+export(darl_load_file)
+export(darl_load_text)
+export(darl_version)

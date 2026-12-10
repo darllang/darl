@@ -1,0 +1,19 @@
+[package]
+name = "darl-elixir"
+description = "The NIF library of Darl's Elixir package"
+edition.workspace = true
+license.workspace = true
+publish = false
+repository.workspace = true
+version.workspace = true
+
+[lib]
+# `Darl.Native`, the NIF module `bindings/elixir` wraps. Tested from
+# Elixir, since a NIF library does not link outside the BEAM.
+crate-type = ["cdylib"]
+doctest = false
+test = false
+
+[dependencies]
+darl-binding = { path = "../core" }
+rustler = "0.39"

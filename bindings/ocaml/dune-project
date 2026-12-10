@@ -1,0 +1,30 @@
+(lang dune 3.0)
+
+(name darl)
+
+(generate_opam_files true)
+
+(source
+ (github darllang/darl))
+
+(homepage "https://darl-lang.org")
+
+(license "MIT OR Apache-2.0")
+
+(authors "The Darl authors")
+
+(maintainers "The Darl authors")
+
+(package
+ (name darl)
+ (synopsis
+  "Load and check Darl, JSON, TOML, YAML, and KDL configurations against Darl schemas")
+ (description
+  "OCaml bindings for Darl, a typed configuration language, through the darl C library.")
+ (depends
+  (ocaml
+   (>= 4.14))
+  (dune
+   (>= 3.0))
+  (yojson
+   (>= 2.0))))

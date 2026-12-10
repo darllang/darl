@@ -1,0 +1,25 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "darl"
+version = "0.0.1"
+description = "Load and check Darl, JSON, TOML, YAML, and KDL configurations against Darl schemas"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT OR Apache-2.0"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Software Development :: Libraries",
+]
+
+[project.urls]
+Homepage = "https://darl-lang.org"
+Source = "https://github.com/darllang/darl"
+
+[tool.maturin]
+manifest-path = "../../crates/bindings/python/Cargo.toml"
+module-name = "darl._native"
+python-source = "python"

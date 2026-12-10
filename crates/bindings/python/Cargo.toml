@@ -1,0 +1,20 @@
+[package]
+name = "darl-python"
+description = "The native module of Darl's Python package"
+edition.workspace = true
+license.workspace = true
+publish = false
+repository.workspace = true
+version.workspace = true
+
+[lib]
+# `darl._native`, the module `bindings/python` wraps. Tested from Python,
+# since an extension module does not link outside an interpreter.
+name = "_native"
+crate-type = ["cdylib"]
+doctest = false
+test = false
+
+[dependencies]
+darl-binding = { path = "../core" }
+pyo3 = { version = "0.30", features = ["abi3-py39", "extension-module"] }
