@@ -10,6 +10,7 @@
 //! - `export`: the `export` command
 //! - `fmt`: the `fmt` command
 //! - `infer_schema`: the `infer-schema` command
+//! - `json_schema`: the `json-schema` command
 //! - `compat`: whether a new schema accepts every configuration an old one does
 //! - `inference`: a schema inferred from sample configurations
 //! - `output`: printing diagnostics for people or machines
@@ -25,6 +26,7 @@ mod explain;
 mod export;
 mod fmt;
 mod infer_schema;
+mod json_schema;
 
 // Schema authoring
 mod compat;
@@ -83,6 +85,9 @@ enum Command {
     Fmt(FmtArgs),
     /// Infer a schema from sample configurations, for review.
     InferSchema(InferSchemaArgs),
+    /// Write a schema as JSON Schema, for editors and validators of JSON
+    /// and YAML.
+    JsonSchema(JsonSchemaArgs),
 }
 
 #[derive(Debug, Args)]
@@ -248,6 +253,18 @@ struct InferSchemaArgs {
     force: bool,
 }
 
+#[derive(Debug, Args)]
+struct JsonSchemaArgs {
+    /// The schema file, `<name>.schema.darl`.
+    schema: PathBuf,
+    /// Where to write; `-` or nothing for standard output.
+    #[arg(short, long)]
+    output: Option<PathBuf>,
+    /// Overwrite the output file if it exists.
+    #[arg(long)]
+    force: bool,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 enum ExportFormat {
     /// JSON, with every digit of every number and typed values as their
@@ -288,5 +305,6 @@ fn main() -> Result<ExitCode> {
         Command::Export(args) => export::run(&args),
         Command::Fmt(args) => fmt::run(&args),
         Command::InferSchema(args) => infer_schema::run(&args),
+        Command::JsonSchema(args) => json_schema::run(&args),
     }
 }

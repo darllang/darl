@@ -1870,3 +1870,83 @@ fn test_symbols_round_trip_through_convert_set_infer_and_export() {
     let exported = String::from_utf8(output.stdout).unwrap();
     assert!(exported.contains("\"mode\": \"fast\""), "{exported}");
 }
+
+#[test]
+fn test_json_schema_writes_what_json_schema_can_say() {
+    let schema = example(SCHEMA);
+    let output = darl(&["json-schema", schema.to_str().unwrap()]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let written: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(
+        written["$schema"],
+        "https://json-schema.org/draft/2020-12/schema"
+    );
+    assert_eq!(written["additionalProperties"], false);
+    let required = written["required"].as_array().unwrap();
+    assert!(!required.contains(&Value::from("precision")), "defaulted");
+    assert!(required.contains(&Value::from("data_path")));
+    assert_eq!(
+        written["$defs"]["GpuCount"],
+        serde_json::json!({ "type": "integer", "minimum": 1, "maximum": 4096 })
+    );
+    let model = &written["properties"]["model"]["properties"];
+    assert_eq!(model["hidden_size"]["exclusiveMinimum"], 0);
+    assert_eq!(
+        model["num_heads"]["$comment"], "darl: where hidden_size % it == 0",
+        "a clause naming another field stays a comment"
+    );
+    let precision = &written["properties"]["precision"];
+    assert_eq!(precision["$ref"], "#/$defs/Precision");
+    assert_eq!(precision["default"], "bf16");
+}
+
+#[test]
+fn test_json_schema_maps_every_type_form() {
+    let scratch = ScratchDir::new("json-schema");
+    let schema = scratch.file("forms.schema.darl");
+    fs::write(
+        &schema,
+        "name: String where len(it) >= 1 && it =~ \"^[a-z]\"\n\
+         tags: [Ident] where len(it) <= 3\n\
+         labels: {[String]: Int}\n\
+         memory: K8sMemory = 512Mi\n\
+         limit: Decimal | Inf\n\
+         nickname: String?\n\
+         replicas: Int = ${REPLICAS} where 1 <= it <= nodes\n\
+         nodes: Int\n\
+         extra {\n    ...: Int\n}\n",
+    )
+    .unwrap();
+    let output = darl(&["json-schema", schema.to_str().unwrap()]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let written: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let properties = &written["properties"];
+    assert_eq!(properties["name"]["minLength"], 1);
+    assert_eq!(properties["name"]["pattern"], "^[a-z]");
+    assert_eq!(properties["tags"]["maxItems"], 3);
+    assert_eq!(
+        properties["labels"]["additionalProperties"]["type"],
+        "integer"
+    );
+    assert_eq!(properties["memory"]["default"], "512Mi");
+    assert_eq!(
+        properties["limit"]["anyOf"][1], false,
+        "no JSON value is infinity"
+    );
+    assert_eq!(
+        properties["extra"]["additionalProperties"]["type"],
+        "integer"
+    );
+    let replicas = &properties["replicas"];
+    assert!(replicas.get("default").is_none(), "a hole is no default");
+    assert_eq!(replicas["minimum"], 1);
+    assert_eq!(replicas["$comment"], "darl: where 1 <= it <= nodes");
+    let required = written["required"].as_array().unwrap();
+    for absent in ["nickname", "replicas", "memory"] {
+        assert!(!required.contains(&Value::from(absent)), "{absent}");
+    }
+    let memory_units = written["$defs"]["K8sMemory"]["anyOf"][1]["pattern"]
+        .as_str()
+        .unwrap();
+    assert!(memory_units.contains("|Gi|"), "{memory_units}");
+}

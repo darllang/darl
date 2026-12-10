@@ -104,6 +104,7 @@ This installs the `darl` command; `cargo install --git https://github.com/darlla
 | `darl convert`      | convert JSON, TOML, YAML, or KDL to Darl           |
 | `darl fmt`          | reprint Darl files and schemas in standard layout  |
 | `darl infer-schema` | infer a schema from sample configurations          |
+| `darl json-schema`  | write a schema as JSON Schema for editors          |
 | `darl explain`      | print what a diagnostic code means                 |
 
 Run `darl <command> --help` for every option. Highlights of `check-config`:
@@ -115,9 +116,11 @@ Run `darl <command> --help` for every option. Highlights of `check-config`:
 - **Non-object documents.** `--type '[User]'` checks a document that is a single value, such as a list of records.
 - **Machine-readable output.** `--format json` prints one JSON diagnostic per line, and `--format sarif` one SARIF 2.1.0 log for CI code scanning.
 
-The commands that write a file, `convert`, `export`, and `infer-schema`, take `-o <file>` and never replace an existing file without `--force`. `convert --split` writes each document of a YAML stream to its own file, and `fmt --check` writes nothing and fails on any file that is not formatted.
+The commands that write a file, `convert`, `export`, `infer-schema`, and `json-schema`, take `-o <file>` and never replace an existing file without `--force`. `convert --split` writes each document of a YAML stream to its own file, and `fmt --check` writes nothing and fails on any file that is not formatted.
 
 `check-compat` compares two versions of a schema, `darl check-compat app.schema.darl --against old/app.schema.darl`, and reports each breaking change with a configuration the old version accepts and the new one rejects. With `--prover <command>`, it also decides changed `where` clauses that are not simple ranges: a change the prover proves keeps every old value is not reported, and one it refutes comes with an example. Without one, or when it cannot start, such changes are reported as not proven, and `--undecided <file>` writes them as JSON for a prover to try.
+
+`json-schema` writes a schema as JSON Schema 2020-12, so editors and validators that read JSON Schema, such as the YAML extension of VS Code, check configurations as they are typed: `darl json-schema app.schema.darl -o app.schema.json`. Each type becomes the JSON Schema that accepts what Darl reads from JSON, a `where` clause becomes `minimum`, `maxLength`, `pattern`, and the like where it only compares `it` with literals, and a clause that names another field is kept as a `$comment`, so `check-config` stays the full check.
 
 `examples/` has two complete setups: `training` checks a distributed training job, and `service` combines a base file, a production overlay, holes, and environment variables.
 
