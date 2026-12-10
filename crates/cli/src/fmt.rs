@@ -16,9 +16,9 @@ use darl::syntax::{
 };
 use darl::value::{Format, Source, SourceId, SourceMap};
 
-use super::load::{load_document, load_schema_file};
 use super::output::report;
 use super::{FmtArgs, OutputFormat, Result};
+use darl_load::{load_document, load_schema_file};
 
 // ========================================================================
 // Constants

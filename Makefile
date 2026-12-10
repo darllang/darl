@@ -36,7 +36,7 @@ VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
 
 # The crates other crates depend on, each pinned to VERSION in the workspace
 # Cargo.toml.
-INTERNAL_CRATES := darl darl-json darl-kdl darl-toml darl-yaml
+INTERNAL_CRATES := darl darl-json darl-kdl darl-load darl-toml darl-yaml
 
 # What both pre-publish and publish check first: a clean tree, every internal
 # dependency matching VERSION, no tag for it yet, then the lints, the tests,
@@ -66,7 +66,7 @@ pre-publish: release-checks ## Check a release without uploading
 # If an upload fails partway, finish with `cargo publish -p <crate>` for the
 # crates not yet on crates.io.
 publish: release-checks ## Publish to crates.io after you confirm
-	@printf 'Publish darl, darl-json, darl-kdl, darl-toml, darl-yaml, and darl-cli %s to crates.io and push tag v%s? [y/N] ' \
+	@printf 'Publish darl, darl-json, darl-kdl, darl-load, darl-toml, darl-yaml, and darl-cli %s to crates.io and push tag v%s? [y/N] ' \
 		"$(VERSION)" "$(VERSION)"; \
 		read answer; \
 		case "$$answer" in \

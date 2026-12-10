@@ -137,7 +137,8 @@ Crates are listed in layer order under `crates/`; each depends only on the ones 
 crates/
 ├── darl/      darl: the language, with values, syntax, schemas, checking
 ├── bridges/   files of other formats into Darl values, and values back out
-└── cli/       darl-cli: the `darl` command, with file loading, env variables, layers
+├── load/      darl-load: loading files or text, layering, and checking them
+└── cli/       darl-cli: the `darl` command
 ```
 
 | Crate         | Role                                                   |
@@ -147,7 +148,8 @@ crates/
 | `darl-toml`   | TOML 1.1 into Darl values                              |
 | `darl-yaml`   | YAML 1.2 into Darl values                              |
 | `darl-kdl`    | KDL 2.0 and 1.x into Darl values                       |
-| `darl-cli`    | the `darl` command: files, env variables, and layering |
+| `darl-load`   | files or text, env variables, and layers, checked      |
+| `darl-cli`    | the `darl` command                                     |
 
 The `darl` crate has one module per layer, each depending only on the ones above it:
 

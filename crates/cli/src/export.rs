@@ -20,7 +20,9 @@ use darl_kdl::write_kdl;
 use darl_toml::write_toml;
 use darl_yaml::write_yaml;
 
-use super::check_config::{Evaluation, Reading, evaluate};
+use darl_load::{Evaluation, Reading};
+
+use super::check_config::evaluate;
 use super::files::{fail, write_output};
 use super::output::report;
 use super::{ExportArgs, ExportFormat, OutputFormat, Result};

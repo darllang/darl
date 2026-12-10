@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use darl::diagnostic::{Diagnostic, Read};
 use darl::sema::{lint_layers, lint_value};
 use darl::syntax::{Document, InlineTypes, SchemaFile, parse, parse_schema_file};
-use darl::value::{Format, SourceId, SourceMap, Value};
+use darl::value::{Format, Source, SourceId, SourceMap, Value};
 use darl_json::{read_json, read_json_template};
 use darl_kdl::{KdlOptions, read_kdl_with};
 use darl_toml::{read_toml, read_toml_template};
@@ -24,6 +24,24 @@ use super::error::{LoadError, Result};
 /// A format's translation into the IR, reading past the values its rules
 /// reject.
 type ReadFn = fn(SourceId, &str) -> Result<Read<Value>, Diagnostic>;
+
+/// A configuration to read: a file, or text held in memory.
+#[derive(Debug, Clone)]
+pub enum ConfigSource {
+    /// A file, read in the format its extension names.
+    File(PathBuf),
+    Text(ConfigText),
+}
+
+/// Configuration text held in memory, such as one an application embeds.
+#[derive(Debug, Clone)]
+pub struct ConfigText {
+    pub format: Format,
+    /// The name diagnostics show for it, such as `app.json`; a Darl
+    /// text's `#:schema` path is relative to its directory.
+    pub name: String,
+    pub text: String,
+}
 
 /// How configuration files are read.
 #[derive(Debug, Clone, Copy, Default)]
@@ -49,6 +67,15 @@ pub struct Files {
     /// stands in the layers as a placeholder.
     pub problems: Vec<Diagnostic>,
     pub warnings: Vec<Diagnostic>,
+}
+
+/// A configuration registered in the source map, ready to parse.
+struct Registered {
+    format: Format,
+    id: SourceId,
+    /// Where a Darl file's `#:schema` path is relative to.
+    path: PathBuf,
+    text: String,
 }
 
 /// A configuration in the IR, with the schema path its `#:schema` line names.
@@ -132,6 +159,20 @@ pub fn read_config(
     path: &Path,
     options: ReadOptions,
 ) -> Result<Result<Config, Diagnostic>> {
+    let format = format_of(path)?;
+    let (id, text) = read_source(sources, path, format)?;
+    Ok(parse_config(id, &text, format, path, options))
+}
+
+/// The configuration `text` in `format`, registered as `id`; `path` is
+/// where a Darl file's `#:schema` path is relative to.
+fn parse_config(
+    id: SourceId,
+    text: &str,
+    format: Format,
+    path: &Path,
+    options: ReadOptions,
+) -> Result<Config, Diagnostic> {
     let (json, toml, yaml): (ReadFn, ReadFn, ReadFn) = if options.template {
         (read_json_template, read_toml_template, read_yaml_template)
     } else {
@@ -141,19 +182,16 @@ pub fn read_config(
         repeats_as_lists: options.guided,
         template: options.template,
     };
-    let format = format_of(path)?;
-    let (id, text) = read_source(sources, path, format)?;
-    let config = match format {
-        Format::Json => json(id, &text).map(Config::read),
-        Format::Darl => parse(id, &text)
+    match format {
+        Format::Json => json(id, text).map(Config::read),
+        Format::Darl => parse(id, text)
             .map(|document| Config::darl(document, path))
             .map_err(|error| error.to_diagnostic(id)),
-        Format::Toml => toml(id, &text).map(Config::read),
-        Format::Kdl => read_kdl_with(id, &text, kdl_options).map(Config::read),
-        Format::Yaml => yaml(id, &text).map(Config::read),
-        Format::Env => unreachable!("no file extension names the environment"),
-    };
-    Ok(config)
+        Format::Toml => toml(id, text).map(Config::read),
+        Format::Kdl => read_kdl_with(id, text, kdl_options).map(Config::read),
+        Format::Yaml => yaml(id, text).map(Config::read),
+        Format::Env => unreachable!("registering a source refuses the environment format"),
+    }
 }
 
 /// Every document of a YAML stream, each a value of its own (rule Y15).
@@ -213,11 +251,11 @@ pub fn load_schema_file(
 /// as a stream of documents.
 pub fn load_files(
     sources: &mut SourceMap,
-    paths: &[PathBuf],
+    configs: &[ConfigSource],
     options: ReadOptions,
 ) -> Result<Result<Files, Diagnostic>> {
     Ok(
-        read_files(sources, paths, options)?.and_then(|files| match files.problems.first() {
+        read_files(sources, configs, options)?.and_then(|files| match files.problems.first() {
             Some(problem) => Err(problem.clone()),
             None => Ok(files),
         }),
@@ -225,11 +263,11 @@ pub fn load_files(
 }
 
 /// Like `load_files`, reading past the values each format's rules reject:
-/// every file is read to the end, and its problems gathered in
+/// every configuration is read to the end, and its problems gathered in
 /// `Files::problems`.
 pub fn read_files(
     sources: &mut SourceMap,
-    paths: &[PathBuf],
+    configs: &[ConfigSource],
     options: ReadOptions,
 ) -> Result<Result<Files, Diagnostic>> {
     let mut files = Files {
@@ -240,21 +278,34 @@ pub fn read_files(
         stream: false,
         warnings: Vec::new(),
     };
-    if let [path] = paths
-        && format_of(path)? == Format::Yaml
+    let registered: Vec<Registered> = configs
+        .iter()
+        .map(|config| register(sources, config))
+        .collect::<Result<_>>()?;
+    if let [only] = registered.as_slice()
+        && only.format == Format::Yaml
     {
-        return Ok(
-            read_documents(sources, path, options.template)?.map(|read| {
-                files.warnings = read.value.iter().flat_map(lint_file).collect();
-                files.layers = read.value;
-                files.problems = read.problems;
-                files.stream = true;
-                files
-            }),
-        );
+        let read = if options.template {
+            read_yaml_documents_template(only.id, &only.text)
+        } else {
+            read_yaml_documents(only.id, &only.text)
+        };
+        return Ok(read.map(|read| {
+            files.warnings = read.value.iter().flat_map(lint_file).collect();
+            files.layers = read.value;
+            files.problems = read.problems;
+            files.stream = true;
+            files
+        }));
     }
-    for path in paths {
-        match read_config(sources, path, options)? {
+    for config in &registered {
+        match parse_config(
+            config.id,
+            &config.text,
+            config.format,
+            &config.path,
+            options,
+        ) {
             Ok(config) => {
                 files.schema_path = files.schema_path.or(config.schema_path);
                 files.layers.push(config.value);
@@ -275,6 +326,37 @@ pub fn read_files(
 // ========================================================================
 // Helpers
 // ========================================================================
+
+/// Registers `config` in `sources`: reads a file, or adds text as it is.
+fn register(sources: &mut SourceMap, config: &ConfigSource) -> Result<Registered> {
+    match config {
+        ConfigSource::File(path) => {
+            let format = format_of(path)?;
+            let (id, text) = read_source(sources, path, format)?;
+            Ok(Registered {
+                format,
+                id,
+                path: path.clone(),
+                text,
+            })
+        }
+        ConfigSource::Text(config) => {
+            if config.format == Format::Env {
+                return Err(LoadError::NotFormat {
+                    path: PathBuf::from(&config.name),
+                    expected: "a configuration file format",
+                });
+            }
+            let id = sources.add(Source::new(&*config.name, config.format, &*config.text));
+            Ok(Registered {
+                format: config.format,
+                id,
+                path: PathBuf::from(&config.name),
+                text: config.text.clone(),
+            })
+        }
+    }
+}
 
 /// The format `path`'s extension names.
 fn format_of(path: &Path) -> Result<Format> {

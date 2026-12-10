@@ -30,7 +30,7 @@ pub const UNCLAIMED_UNDER_PREFIX_CODE: Code = Code::new(1402, "env-unclaimed-und
 pub const SYNTAX_CODE: Code = Code::new(1400, "env-syntax");
 
 /// Every code this crate reports, in order.
-pub(crate) const CODES: &[Code] = &[SYNTAX_CODE, UNCLAIMED_UNDER_PREFIX_CODE];
+pub const ENV_CODES: &[Code] = &[SYNTAX_CODE, UNCLAIMED_UNDER_PREFIX_CODE];
 
 const ASSIGNMENT: char = '=';
 const ESCAPE: char = '\\';

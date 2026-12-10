@@ -14,6 +14,7 @@ use darl::sema::{Condition, Contract, residual_query};
 use darl::syntax::print_expr;
 use darl::value::{SourceMap, path_text};
 use darl_json::to_json;
+use darl_load::diagnostic_json;
 use serde_json::{Map, Value as JsonValue, json};
 
 use super::explain::meaning;
@@ -63,36 +64,6 @@ pub(crate) fn report(
         .iter()
         .filter(|diagnostic| diagnostic.severity == Severity::Error)
         .count()
-}
-
-fn diagnostic_json(diagnostic: &Diagnostic, sources: &SourceMap) -> JsonValue {
-    let labels: Vec<JsonValue> = diagnostic
-        .labels
-        .iter()
-        .map(|label| label_json(label, sources))
-        .collect();
-    json!({
-        "severity": diagnostic.severity.to_string(),
-        "code": diagnostic.code.to_string(),
-        "name": diagnostic.code.name(),
-        "message": diagnostic.message,
-        "labels": labels,
-        "notes": diagnostic.notes,
-    })
-}
-
-fn label_json(label: &Label, sources: &SourceMap) -> JsonValue {
-    let source = sources.get(label.source);
-    let start = source.locate(label.span.start);
-    let end = source.locate(label.span.end);
-    json!({
-        "file": source.name(),
-        "line": start.line,
-        "column": start.column,
-        "end_line": end.line,
-        "end_column": end.column,
-        "message": label.message,
-    })
 }
 
 // ========================================================================

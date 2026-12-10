@@ -23,9 +23,9 @@ use darl_kdl::apply_schema;
 use darl_yaml::Y8_ALIAS;
 
 use super::files::{fail, write_output};
-use super::load::{Config, ReadOptions, load_config, load_documents};
 use super::output::report;
 use super::{ConvertArgs, OutputFormat, Result};
+use darl_load::{Config, ReadOptions, load_config, load_documents};
 
 // ========================================================================
 // Constants

@@ -4,6 +4,7 @@
 use std::io;
 use std::path::PathBuf;
 
+use darl::sema::ImportError;
 use darl::syntax::AssignError;
 use thiserror::Error;
 
@@ -17,9 +18,15 @@ pub enum LoadError {
     /// A `PATH=VALUE` assignment that cannot be applied.
     #[error(transparent)]
     Assign(#[from] AssignError),
+    /// A schema, or a schema it imports, that cannot be read.
+    #[error(transparent)]
+    Import(#[from] ImportError),
     /// Layering was asked for with no configuration at all.
     #[error("no configuration file given")]
     NoConfiguration,
+    /// No schema was named and the configuration writes no types of its own.
+    #[error("no schema: name one, add a `#:schema` line, or write types in the file")]
+    NoSchema,
     /// A file whose format is not the one the request needs.
     #[error("{path} is not {expected}")]
     NotFormat {
@@ -32,6 +39,9 @@ pub enum LoadError {
         #[source]
         source: io::Error,
     },
+    /// A document type was asked for with no schema to find it in.
+    #[error("a document type names a type from a schema, and no schema was named")]
+    TypeWithoutSchema,
     /// An extension no front-end claims.
     #[error(
         "cannot tell the format of {path}; use a `.json`, `.toml`, `.yaml`, `.kdl`, or `.darl` extension"

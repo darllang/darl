@@ -44,7 +44,7 @@ pub use bounds::{Measure, Range, decide_by_bounds, range_of};
 pub use check::{Bindings, CheckOutcome, Condition, Contract, HoleType, check, check_with};
 pub use codes::{KIND_CHANGED, PLAIN_SECRET, ROUNDED_DECIMAL, SAME_VALUE, UNSAFE_INTEGER};
 pub use lint::{lint_layers, lint_value};
-pub use load::{ImportError, Inline, load_schema};
+pub use load::{ImportError, Inline, load_schema, load_schema_text};
 pub use residual::{Residual, Variable, VariableKind, Verdict, refinement_residual};
 pub use smt::{SmtConstant, SmtQuery, residual_query};
 pub use validate::validate_schema;

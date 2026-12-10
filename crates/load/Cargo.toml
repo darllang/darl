@@ -1,0 +1,17 @@
+[package]
+name = "darl-load"
+description = "Loads Darl, JSON, TOML, YAML, and KDL configurations and checks them against Darl schemas"
+edition.workspace = true
+license.workspace = true
+readme = "README.md"
+repository.workspace = true
+version.workspace = true
+
+[dependencies]
+darl = { workspace = true }
+darl-json = { workspace = true }
+darl-kdl = { workspace = true }
+darl-toml = { workspace = true }
+darl-yaml = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }

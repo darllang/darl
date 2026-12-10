@@ -15,8 +15,6 @@
 //! - `output`: printing diagnostics for people or machines
 //! - `prover`: what decides deferred constraints, and external provers
 //! - `files`: writing command output
-//! - `load`: reading files of any format, environment variables, and
-//!   layering them into one configuration
 
 // Commands
 mod check_compat;
@@ -34,7 +32,6 @@ mod inference;
 
 // Input and output
 mod files;
-mod load;
 mod output;
 mod prover;
 

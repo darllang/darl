@@ -293,12 +293,12 @@ dependencies = [
  "darl",
  "darl-json",
  "darl-kdl",
+ "darl-load",
  "darl-toml",
  "darl-yaml",
  "indexmap",
  "semver",
  "serde_json",
- "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -319,6 +319,19 @@ dependencies = [
  "indexmap",
  "kdl 6.7.1",
  "miette 7.6.0",
+]
+
+[[package]]
+name = "darl-load"
+version = "0.0.1"
+dependencies = [
+ "darl",
+ "darl-json",
+ "darl-kdl",
+ "darl-toml",
+ "darl-yaml",
+ "serde_json",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
