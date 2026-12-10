@@ -14,7 +14,7 @@ pub use self::comments::{
     scan_comments,
 };
 pub use self::expr::print_expr;
-pub use self::schema::print_schema;
+pub use self::schema::{print_field_line, print_schema, print_type_expr};
 
 use std::collections::HashSet;
 use std::convert::Infallible;

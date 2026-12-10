@@ -179,6 +179,20 @@ fn print_field(printer: &Printer<'_>, name: &str, field: &Field, depth: usize) -
     line
 }
 
+/// `ty` as schema text on one line where it fits; an inline record
+/// spreads over indented lines, as in a schema file.
+pub fn print_type_expr(ty: &TypeExpr) -> String {
+    let options = PrintOptions::default();
+    print_type(&Printer::new(&options), ty, 0)
+}
+
+/// The field `name` as a schema file writes it, with its type, default,
+/// and `where` clause.
+pub fn print_field_line(name: &str, field: &Field) -> String {
+    let options = PrintOptions::default();
+    print_field(&Printer::new(&options), name, field, 0)
+}
+
 // ========================================================================
 // Types
 // ========================================================================

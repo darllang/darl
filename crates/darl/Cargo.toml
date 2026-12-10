@@ -17,7 +17,10 @@ cli = [
     "dep:darl-load",
     "dep:darl-toml",
     "dep:darl-yaml",
+    "dep:globset",
     "dep:indexmap",
+    "dep:lsp-server",
+    "dep:lsp-types",
     "dep:semver",
     "dep:serde_json",
     "protocol",
@@ -34,7 +37,10 @@ darl-kdl = { workspace = true, optional = true }
 darl-load = { workspace = true, optional = true }
 darl-toml = { workspace = true, optional = true }
 darl-yaml = { workspace = true, optional = true }
+globset = { workspace = true, optional = true }
 indexmap = { workspace = true, optional = true }
+lsp-server = { workspace = true, optional = true }
+lsp-types = { workspace = true, optional = true }
 semver = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 

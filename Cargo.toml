@@ -18,8 +18,11 @@ darl-kdl = { path = "crates/bridges/kdl", version = "0.0.1" }
 darl-load = { path = "crates/load", version = "0.0.1" }
 darl-toml = { path = "crates/bridges/toml", version = "0.0.1" }
 darl-yaml = { path = "crates/bridges/yaml", version = "0.0.1" }
+globset = "0.4"
 indexmap = "2"
 kdl = { version = "6.7", default-features = false, features = ["span", "v1"] }
+lsp-server = "0.10"
+lsp-types = "0.95"
 miette = { version = "7.6", default-features = false }
 num-bigint = "0.4"
 proptest = "1"

@@ -14,11 +14,10 @@ use darl::syntax::{
     CURRENT_VERSION, Document, PrintOptions, SchemaFile, collect_comments, collect_schema_comments,
     parse, parse_schema_file, print_document, print_schema, scan_comments,
 };
-use darl::value::{Format, Source, SourceId, SourceMap};
+use darl::value::{Format, Source, SourceMap};
 
 use super::output::report;
 use super::{FmtArgs, OutputFormat, Result};
-use darl_load::{load_document, load_schema_file};
 
 // ========================================================================
 // Constants
@@ -33,13 +32,20 @@ const FORMATTED_NAME: &str = "formatted";
 // ========================================================================
 
 /// What formatting one file comes to.
-enum Outcome {
+pub(crate) enum Outcome {
     /// The file's text in the printer's layout.
     Changed(String),
-    /// Problems, reported already, that leave the file as is.
-    Failed,
+    /// Problems that leave the file as is; a comment the printer cannot
+    /// place is reported already, and adds none.
+    Failed(Vec<Diagnostic>),
     /// The file is formatted already.
     Unchanged,
+}
+
+/// What formatting one text comes to, with the warnings parsing it found.
+pub(crate) struct Formatted {
+    pub(crate) outcome: Outcome,
+    pub(crate) warnings: Vec<Diagnostic>,
 }
 
 // ========================================================================
@@ -52,7 +58,9 @@ pub(crate) fn run(args: &FmtArgs) -> Result<ExitCode> {
     let mut sources = SourceMap::new();
     let mut is_clean = true;
     for path in &args.files {
-        match format_file(&mut sources, path)? {
+        let formatted = format_file(&mut sources, path)?;
+        report(&formatted.warnings, &sources, OutputFormat::Human);
+        match formatted.outcome {
             Outcome::Changed(_) if args.check => {
                 eprintln!("{} is not formatted", path.display());
                 is_clean = false;
@@ -62,7 +70,10 @@ pub(crate) fn run(args: &FmtArgs) -> Result<ExitCode> {
                     .wrap_err_with(|| format!("cannot write {}", path.display()))?;
                 eprintln!("formatted {}", path.display());
             }
-            Outcome::Failed => is_clean = false,
+            Outcome::Failed(diagnostics) => {
+                report(&diagnostics, &sources, OutputFormat::Human);
+                is_clean = false;
+            }
             Outcome::Unchanged => {}
         }
     }
@@ -74,68 +85,63 @@ pub(crate) fn run(args: &FmtArgs) -> Result<ExitCode> {
 }
 
 /// Schema files are named `<name>.schema.darl`.
-fn is_schema(path: &Path) -> bool {
+pub(crate) fn is_schema(path: &Path) -> bool {
     path.file_stem()
         .is_some_and(|stem| stem.to_string_lossy().ends_with(SCHEMA_STEM_SUFFIX))
 }
 
-fn format_file(sources: &mut SourceMap, path: &Path) -> Result<Outcome> {
-    let formatted = if is_schema(path) {
-        format_schema(sources, path)?
+fn format_file(sources: &mut SourceMap, path: &Path) -> Result<Formatted> {
+    let darl = path
+        .extension()
+        .and_then(|extension| Format::from_extension(&extension.to_string_lossy()))
+        == Some(Format::Darl);
+    if !darl {
+        bail!("{} is not a Darl file", path.display());
+    }
+    let text =
+        fs::read_to_string(path).wrap_err_with(|| format!("cannot read {}", path.display()))?;
+    format_text(sources, &path.display().to_string(), &text, is_schema(path))
+}
+
+/// `text`, a schema when `schema`, in the printer's layout. The text is
+/// registered under `name`, which diagnostics show.
+pub(crate) fn format_text(
+    sources: &mut SourceMap,
+    name: &str,
+    text: &str,
+    schema: bool,
+) -> Result<Formatted> {
+    let id = sources.add(Source::new(name, Format::Darl, text));
+    let printed = if schema {
+        parse_schema_file(id, text).map(|file| {
+            let printed = print_schema_file(&file, sources);
+            (verify_schema(&file, &printed), printed, Vec::new())
+        })
     } else {
-        format_config(sources, path)?
+        parse(id, text).map(|document| {
+            let printed = print_config(&document, sources);
+            let warnings = document.warning_diagnostics();
+            (verify_config(&document, &printed), printed, warnings)
+        })
     };
-    let (id, text) = match formatted {
-        Ok(formatted) => formatted,
-        Err(diagnostics) => {
-            report(&diagnostics, sources, OutputFormat::Human);
-            return Ok(Outcome::Failed);
+    let (verified, printed, warnings) = match printed {
+        Ok(printed) => printed,
+        Err(error) => {
+            return Ok(Formatted {
+                outcome: Outcome::Failed(vec![error.to_diagnostic(id)]),
+                warnings: Vec::new(),
+            });
         }
     };
-    let source = sources.get(id);
-    if !keeps_comments(source, &text)? {
-        return Ok(Outcome::Failed);
-    }
-    Ok(if text == source.text() {
+    verified.wrap_err_with(|| format!("{name} was left as is"))?;
+    let outcome = if !keeps_comments(sources.get(id), &printed)? {
+        Outcome::Failed(Vec::new())
+    } else if printed == text {
         Outcome::Unchanged
     } else {
-        Outcome::Changed(text)
-    })
-}
-
-/// A configuration's source and new text; the inner error is a problem in
-/// the file.
-fn format_config(
-    sources: &mut SourceMap,
-    path: &Path,
-) -> Result<Result<(SourceId, String), Vec<Diagnostic>>> {
-    let document = match load_document(sources, path)? {
-        Ok(document) => document,
-        Err(diagnostic) => return Ok(Err(vec![diagnostic])),
+        Outcome::Changed(printed)
     };
-    report(
-        &document.warning_diagnostics(),
-        sources,
-        OutputFormat::Human,
-    );
-    let text = print_config(&document, sources);
-    verify_config(&document, &text)
-        .wrap_err_with(|| format!("{} was left as is", path.display()))?;
-    Ok(Ok((document.source, text)))
-}
-
-/// A schema's source and new text; the inner error is a problem in the file.
-fn format_schema(
-    sources: &mut SourceMap,
-    path: &Path,
-) -> Result<Result<(SourceId, String), Vec<Diagnostic>>> {
-    let file = match load_schema_file(sources, path)? {
-        Ok(file) => file,
-        Err(diagnostic) => return Ok(Err(vec![diagnostic])),
-    };
-    let text = print_schema_file(&file, sources);
-    verify_schema(&file, &text).wrap_err_with(|| format!("{} was left as is", path.display()))?;
-    Ok(Ok((file.schema.source, text)))
+    Ok(Formatted { outcome, warnings })
 }
 
 /// The document in the printer's layout, with its comments, header lines,

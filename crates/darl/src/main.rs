@@ -11,6 +11,7 @@
 //! - `fmt`: the `fmt` command
 //! - `infer_schema`: the `infer-schema` command
 //! - `json_schema`: the `json-schema` command
+//! - `lsp`: the `lsp` command, a language server
 //! - `compat`: whether a new schema accepts every configuration an old one does
 //! - `inference`: a schema inferred from sample configurations
 //! - `output`: printing diagnostics for people or machines
@@ -27,6 +28,7 @@ mod export;
 mod fmt;
 mod infer_schema;
 mod json_schema;
+mod lsp;
 
 // Schema authoring
 mod compat;
@@ -88,6 +90,8 @@ enum Command {
     /// Write a schema as JSON Schema, for editors and validators of JSON
     /// and YAML.
     JsonSchema(JsonSchemaArgs),
+    /// Run a language server on standard input and output, for editors.
+    Lsp,
 }
 
 #[derive(Debug, Args)]
@@ -306,5 +310,6 @@ fn main() -> Result<ExitCode> {
         Command::Fmt(args) => fmt::run(&args),
         Command::InferSchema(args) => infer_schema::run(&args),
         Command::JsonSchema(args) => json_schema::run(&args),
+        Command::Lsp => lsp::run(),
     }
 }

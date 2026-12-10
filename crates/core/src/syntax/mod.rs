@@ -49,7 +49,7 @@ pub use error::{SyntaxError, SyntaxErrorKind, UnexpectedToken, WrongArgumentCoun
 pub use parser::{parse, parse_predicate, parse_schema, parse_schema_file, parse_type};
 pub use print::{
     Comment, CommentLine, Comments, MemberComments, PrintOptions, collect_comments,
-    collect_schema_comments, print_document, print_expr, print_schema, quote_string, scan_comments,
-    surface_form,
+    collect_schema_comments, print_document, print_expr, print_field_line, print_schema,
+    print_type_expr, quote_string, scan_comments, surface_form,
 };
 pub use version::{CURRENT_VERSION, LanguageVersion};
