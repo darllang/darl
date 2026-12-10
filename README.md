@@ -83,7 +83,7 @@ error[DRL2003 missing-field]: `data_path`: required field is missing
 error: 3 problems found
 ```
 
-Darl keeps its syntax small: numbers, quantities, strings, symbols, booleans, `null`, lists, and objects. Addresses, versions, and dates are written as strings, and the schema gives them their type, so `host: "10.0.0.1"` against `host: IPv4` is checked as strictly as a dedicated literal would be. A small config can also carry its own types, as in `workers: Int = 8 where it >= 1`, without a separate schema.
+Darl's syntax stays small: addresses, versions, and dates are strings that the schema types, so `host: "10.0.0.1"` against `host: IPv4` is checked strictly. A small config can carry its own types, as in `workers: Int = 8 where it >= 1`.
 
 ## Install
 
@@ -91,7 +91,7 @@ Darl keeps its syntax small: numbers, quantities, strings, symbols, booleans, `n
 cargo install darl
 ```
 
-This installs the `darl` command; `cargo install --git https://github.com/darllang/darl darl` builds the latest source instead. To use Darl from Rust, `cargo add darl --no-default-features` adds the library without the dependencies of the command, which the default `cli` feature brings.
+From Rust, `cargo add darl --no-default-features` adds the library without the command.
 
 ## Commands
 
@@ -108,43 +108,28 @@ This installs the `darl` command; `cargo install --git https://github.com/darlla
 | `darl lsp`          | run a language server for editors                  |
 | `darl explain`      | print what a diagnostic code means                 |
 
-Run `darl <command> --help` for every option. Highlights of `check-config`:
+Run `darl <command> --help` for every option. `check-config` also:
 
-- **Layering.** Files merge in order, later ones overriding earlier ones key by key: `darl check-config base.json prod.toml --schema app.schema.darl`. `--set server.port=80` overrides on top, and `--env` reads the environment variables the schema claims, such as `port: Int @env("PORT")`.
-- **Holes.** `${NAME}` holes are bound with `--bind NAME=VALUE`, and `${root.path}` holes read another location. A value supplied when checking is a field whose default is a hole, such as `gpus: Int = ${GPUS} where it >= 1`, so configurations need not mention it. A constraint that reads an unbound hole is deferred instead of failed; `--contracts <file>` writes deferred constraints as JSON, each with its residual, the constraint with every known value written in ([section 6.11](docs/spec.md#611-residual-contracts)); a deferred constraint that only compares holes with literals is decided by its ranges, proved or shown with a failing value; `--smt <dir>` writes the rest as SMT-LIB 2 for any solver, and `--prover <command>` decides them for every binding ([the prover protocol](docs/guide.md#decide-deferred-constraints)).
-- **Template mode.** `--template` reads `${NAME}` and `${root.path}` in JSON, TOML, YAML, and KDL strings as holes, with `$$` for a literal `$`.
-- **Warnings for any configuration.** Without a schema rule, `check-config` warns about YAML 1.1 readings such as `no` and `0755`, numbers that readers holding them as doubles or 64-bit integers would change, secrets written as plain text, and layers that change a value's kind or repeat it (`DRL3001` to `DRL3006`). `--allow CODE` leaves one out, by code or by name, such as `--allow plain-secret`. Every code has a section in [Diagnostic codes](crates/darl/docs/codes.md), which `darl explain DRL3003` prints.
-- **Non-object documents.** `--type '[User]'` checks a document that is a single value, such as a list of records.
-- **Machine-readable output.** `--format json` prints one JSON diagnostic per line, and `--format sarif` one SARIF 2.1.0 log for CI code scanning.
+- **layers files**, later ones overriding earlier ones key by key, with `--set server.port=80` and `--env` on top;
+- **fills holes** such as `${GPUS}` with `--bind GPUS=8`, and defers a constraint that reads an unbound one, deciding it by its ranges or with an external prover ([the guide](docs/guide.md#decide-deferred-constraints));
+- **warns without a schema rule** about YAML 1.1 readings such as `no`, numbers that lose precision, and plain-text secrets ([diagnostic codes](crates/darl/docs/codes.md));
+- **prints JSON or SARIF** with `--format json` or `--format sarif`, for tools and CI code scanning.
 
-The commands that write a file, `convert`, `export`, `infer-schema`, and `json-schema`, take `-o <file>` and never replace an existing file without `--force`. `convert --split` writes each document of a YAML stream to its own file, and `fmt --check` writes nothing and fails on any file that is not formatted.
+`check-compat app.schema.darl --against old/app.schema.darl` reports each breaking change with a configuration the old schema accepts and the new one rejects. `examples/` has two complete setups: a training job, and a service with a production overlay, holes, and environment variables.
 
-`check-compat` compares two versions of a schema, `darl check-compat app.schema.darl --against old/app.schema.darl`, and reports each breaking change with a configuration the old version accepts and the new one rejects. With `--prover <command>`, it also decides changed `where` clauses that are not simple ranges: a change the prover proves keeps every old value is not reported, and one it refutes comes with an example. Without one, or when it cannot start, such changes are reported as not proven, and `--undecided <file>` writes them as JSON for a prover to try.
+## Editors
 
-`json-schema` writes a schema as JSON Schema 2020-12, so editors and validators that read JSON Schema, such as the YAML extension of VS Code, check configurations as they are typed: `darl json-schema app.schema.darl -o app.schema.json`. Each type becomes the JSON Schema that accepts what Darl reads from JSON, a `where` clause becomes `minimum`, `maxLength`, `pattern`, and the like where it only compares `it` with literals, and a clause that names another field is kept as a `$comment`, so `check-config` stays the full check.
-
-`lsp` runs a language server on standard input and output. It checks each open file as it is typed, shows a field's type, default, and `where` clause on hover, completes keys and enum members, goes from a key to its field in the schema and from a type name to its declaration, offers a fix for a misspelled key, type, or enum member, and formats Darl files and schemas as `fmt` does. In a schema it completes and describes type names. A Darl file names its schema with `#:schema`. JSON, TOML, YAML, and KDL files are checked only when the `schemas` setting gives them a schema, so the other files of a workspace are left alone; the setting maps a schema path to patterns matched from the workspace root, sent as initialization options or in the `darl` settings section:
+`darl lsp` checks files as they are typed, with hover, completion, go to definition, quick fixes for misspelled names, and formatting. A Darl file names its schema with `#:schema`; other formats are checked when the `schemas` setting maps them to one, by patterns from the workspace root:
 
 ```json
 { "schemas": { "app.schema.darl": ["deploy/*.yaml", "app.json"] } }
 ```
 
-A schema open in the editor is read as the editor holds it, so editing it rechecks the open files it applies to before it is saved; other schemas are read from disk.
-
-`examples/` has two complete setups: `training` checks a distributed training job, and `service` combines a base file, a production overlay, holes, and environment variables.
-
-## Editors
-
-`editors/` has two packages built on `darl lsp`:
-
-- [VS Code](editors/vscode/README.md): highlighting, and the server's diagnostics, hover, completion, and formatting, with a `darl.schemas` setting for JSON, TOML, and YAML files.
-- [tree-sitter](editors/tree-sitter-darl/README.md): a grammar for data files and schemas, with highlight queries, for Neovim, Helix, Zed, and other editors that read tree-sitter grammars. These editors start `darl lsp` as they start any language server.
-
-`make editors-test` runs both packages' tests. They are not yet published to their registries.
+`editors/` has a [VS Code extension](editors/vscode/README.md) and a [tree-sitter grammar](editors/tree-sitter-darl/README.md) for Neovim, Helix, Zed, and others; neither is published yet. Editors that read JSON Schema can use `darl json-schema app.schema.darl -o app.schema.json` instead.
 
 ## Use Darl from other languages
 
-Applications in twenty languages, among them C, C#, Go, Java, JavaScript and TypeScript, Python, Ruby, and Swift, can load a configuration, check it against its schema, and read it as native data, with the same checks and diagnostics as `darl check-config`:
+Twenty languages, among them C, C#, Go, Java, JavaScript, Python, Ruby, and Swift, load and check a configuration with the same diagnostics as `darl check-config`:
 
 ```python
 import darl
@@ -152,50 +137,14 @@ import darl
 config = darl.load("app.toml", schema="app.schema.darl")
 ```
 
-The [bindings guide](bindings/README.md) shows each language and the JSON request every binding shares. They are not yet published to their package registries; build them with `make bindings`.
+See the [bindings guide](bindings/README.md); they are not yet published, so build them with `make bindings`.
 
-## Specification
+## Documentation
 
-- [Getting started](docs/guide.md): a walk from installing Darl to checking your own files.
-- [Language specification](docs/spec.md): syntax, values, documents, schemas, predicates, checking, and versioning.
-- `crates/core/tests/cases`: valid and invalid Darl documents, run by the test suite.
-- [Format readers](crates/bridges/README.md): how JSON, TOML, YAML, KDL, and environment variables become Darl values, with each format's rule table in its crate.
+- [Getting started](docs/guide.md): from installing Darl to checking your own files.
+- [Language specification](docs/spec.md): syntax, values, schemas, predicates, checking, and versioning.
+- [Format readers](crates/bridges/README.md): how JSON, TOML, YAML, KDL, and environment variables become Darl values.
 - [Roadmap](ROADMAP.md): planned language features and tooling.
-
-## Crates
-
-Crates are listed in layer order under `crates/`; each depends only on the ones above it. Readers for other formats are grouped under `bridges/`, since they are not part of the language.
-
-```text
-crates/
-├── core/      darl-core: the language, with values, syntax, schemas, checking
-├── bridges/   files of other formats into Darl values, and values back out
-├── load/      darl-load: loading files or text, layering, and checking them
-├── darl/      darl: the `darl` command, and the library re-exported
-└── bindings/  the Rust side of the bindings for other languages, not published
-```
-
-| Crate         | Role                                                   |
-|---------------|--------------------------------------------------------|
-| `darl-core`   | the language, one module per layer, listed below       |
-| `darl-json`   | JSON into Darl values, and values out as JSON          |
-| `darl-toml`   | TOML 1.1 into Darl values                              |
-| `darl-yaml`   | YAML 1.2 into Darl values                              |
-| `darl-kdl`    | KDL 2.0 and 1.x into Darl values                       |
-| `darl-load`   | files or text, env variables, and layers, checked      |
-| `darl`        | the `darl` command, and `darl-core` re-exported        |
-
-The `darl-core` crate, which `darl` re-exports, has one module per layer, each depending only on the ones above it:
-
-| Module       | Role                                                      |
-|--------------|-----------------------------------------------------------|
-| `value`      | values, provenance, source map, paths, and holes          |
-| `diagnostic` | coded diagnostics and rustc-style rendering               |
-| `schema`     | the schema model: types and `where` predicates            |
-| `syntax`     | the Darl parser and printer, and edits that keep comments |
-| `sema`       | schema imports and validation, checking, and lints        |
-| `protocol`   | the prover protocol, behind the `protocol` feature        |
-| `serde`      | values into Rust types, behind the `serde` feature        |
 
 ## License
 
