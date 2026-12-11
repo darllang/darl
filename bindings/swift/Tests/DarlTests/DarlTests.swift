@@ -39,7 +39,7 @@ final class DarlTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: dir) }
         try schema.write(to: dir.appendingPathComponent("app.schema.darl"), atomically: true, encoding: .utf8)
         let path = dir.appendingPathComponent("app.darl")
-        try "#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n"
+        try "#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n"
             .write(to: path, atomically: true, encoding: .utf8)
         XCTAssertEqual(try Darl.loadFile(path.path, as: Config.self), Config(port: 443, mode: "fast"))
     }

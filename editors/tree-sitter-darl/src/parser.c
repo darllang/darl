@@ -13,7 +13,7 @@
 #define ALIAS_COUNT 1
 #define TOKEN_COUNT 63
 #define EXTERNAL_TOKEN_COUNT 0
-#define FIELD_COUNT 13
+#define FIELD_COUNT 12
 #define MAX_ALIAS_SEQUENCE_LENGTH 7
 #define MAX_RESERVED_WORD_SET_SIZE 0
 #define PRODUCTION_ID_COUNT 19
@@ -838,24 +838,22 @@ static const TSSymbolMetadata ts_symbol_metadata[] = {
 enum ts_field_identifiers {
   field_arguments = 1,
   field_body = 2,
-  field_default = 3,
-  field_function = 4,
-  field_key = 5,
-  field_name = 6,
-  field_parameters = 7,
-  field_path = 8,
-  field_predicate = 9,
-  field_prefix = 10,
-  field_type = 11,
-  field_value = 12,
-  field_version = 13,
+  field_function = 3,
+  field_key = 4,
+  field_name = 5,
+  field_parameters = 6,
+  field_path = 7,
+  field_predicate = 8,
+  field_prefix = 9,
+  field_type = 10,
+  field_value = 11,
+  field_version = 12,
 };
 
 static const char * const ts_field_names[] = {
   [0] = NULL,
   [field_arguments] = "arguments",
   [field_body] = "body",
-  [field_default] = "default",
   [field_function] = "function",
   [field_key] = "key",
   [field_name] = "name",
@@ -910,10 +908,10 @@ static const TSFieldMapEntry ts_field_map_entries[] = {
     {field_function, 0},
   [11] =
     {field_key, 0},
-    {field_value, 2},
+    {field_type, 2},
   [13] =
-    {field_default, 2},
     {field_key, 0},
+    {field_value, 2},
   [15] =
     {field_body, 2},
     {field_key, 0},
@@ -927,13 +925,13 @@ static const TSFieldMapEntry ts_field_map_entries[] = {
   [22] =
     {field_predicate, 1},
   [23] =
-    {field_default, 4},
     {field_key, 0},
-    {field_value, 2},
+    {field_type, 2},
+    {field_value, 4},
   [26] =
-    {field_default, 5},
     {field_key, 0},
-    {field_value, 2},
+    {field_type, 2},
+    {field_value, 5},
   [29] =
     {field_key, 2},
     {field_value, 5},
@@ -15522,7 +15520,7 @@ static const uint16_t ts_small_parse_table[] = {
     ACTIONS(43), 1,
       sym_comment,
     ACTIONS(1071), 1,
-      anon_sym_COLON,
+      anon_sym_EQ,
   [15208] = 2,
     ACTIONS(43), 1,
       sym_comment,

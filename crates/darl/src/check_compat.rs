@@ -11,7 +11,7 @@ use color_eyre::eyre::{WrapErr, bail};
 use darl::protocol::residual_json;
 use darl::schema::{Expr, Schema, TypeExpr};
 use darl::sema::{Verdict, refinement_residual};
-use darl::syntax::{PrintOptions, parse, print_document};
+use darl::syntax::{ENTRY_SIGN, PrintOptions, parse, print_document};
 use darl::value::{Format, Source, SourceMap, TypedKind, TypedValue, Value, ValueKind};
 use serde_json::{Value as JsonValue, json};
 
@@ -184,7 +184,7 @@ impl Decide for ProverDecider {
 
 /// A model value, written as Darl text, read back as a value.
 fn read_value(text: &str) -> Option<Value> {
-    let line = format!("{IT_CONSTANT}: {text}");
+    let line = format!("{IT_CONSTANT} {ENTRY_SIGN} {text}");
     let mut sources = SourceMap::new();
     let id = sources.add(Source::new(EXAMPLE_SOURCE_NAME, Format::Darl, &*line));
     let document = parse(id, &line).ok()?;

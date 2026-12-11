@@ -1,12 +1,13 @@
 //! The text a path names, read from the spans the parser records.
 //!
-//! A dotted key such as `a.b.c: 1` makes objects with no text of their own
+//! A dotted key such as `a.b.c = 1` makes objects with no text of their own
 //! (`a` and `a.b`); an entry added under one is written beside the dotted
 //! key, under the nearest object that has text, with the dotted path from
 //! there as its key.
 
 use crate::value::{Origin, Path, PathSegment, Span, Value, ValueKind};
 
+use super::super::parser::ENTRY_SIGN;
 use super::error::EditError;
 
 // ========================================================================
@@ -105,7 +106,8 @@ pub(crate) fn locate(text: &str, root: &Value, path: &Path) -> Result<Found, Edi
                     if let ValueKind::Object(_) = value.kind {
                         container = Container {
                             holds_blocks: container.holds_blocks
-                                && !text[key_span.end..value.provenance.span.start].contains(':'),
+                                && !text[key_span.end..value.provenance.span.start]
+                                    .contains(ENTRY_SIGN),
                             last_end: last_entry_end(value),
                             span: value.provenance.span,
                             root: false,

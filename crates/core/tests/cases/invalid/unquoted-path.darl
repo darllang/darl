@@ -1,1 +1,1 @@
-cert: /etc/ssl/api.pem
+cert = /etc/ssl/api.pem

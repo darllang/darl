@@ -37,7 +37,7 @@ final class DarlTest extends TestCase
         mkdir($dir);
         try {
             file_put_contents("$dir/app.schema.darl", self::SCHEMA);
-            file_put_contents("$dir/app.darl", "#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n");
+            file_put_contents("$dir/app.darl", "#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n");
             $this->assertSame(['port' => 443, 'mode' => 'fast'], Darl::loadFile("$dir/app.darl"));
         } finally {
             array_map(unlink(...), glob("$dir/*"));

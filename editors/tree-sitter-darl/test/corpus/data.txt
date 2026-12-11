@@ -4,10 +4,10 @@ Entries, blocks, and dotted keys
 
 #:schema ./server.schema.darl
 
-name: "api"
+name = "api"
 server.api {
-  port: 8080, timeout: 30s
-  route."/users" { handler: users }
+  port = 8080, timeout = 30s
+  route."/users" { handler = users }
 }
 
 ---
@@ -50,11 +50,11 @@ server.api {
 Lists, inline objects, annotations, and holes
 ==================
 
-tags: [a, -inf, 1.5e3, -2]
-bucket: @Ref "logs-${ENV}"
-limits: { rps: 100 }
-raw: r#"say "hi""#
-replicas: ${REPLICAS}
+tags = [a, -inf, 1.5e3, -2]
+bucket = @Ref "logs-${ENV}"
+limits = { rps = 100 }
+raw = r#"say "hi""#
+replicas = ${REPLICAS}
 
 ---
 
@@ -100,8 +100,8 @@ replicas: ${REPLICAS}
 Reserved words as keys
 ==================
 
-version: "1.4.0"
-type: "service"
+version = "1.4.0"
+type = "service"
 
 ---
 
@@ -122,8 +122,8 @@ A document that is one list
 ==================
 
 [
-  { id: 1 }
-  { id: 2 }
+  { id = 1 }
+  { id = 2 }
 ]
 
 ---

@@ -569,7 +569,7 @@ impl Parser {
         Ok(TypeExpr::new(TypeKind::Map(map), open.to(close)))
     }
 
-    /// `{ "": 1, m: 0.001 }` after `Quantity units`: each unit and its factor.
+    /// `{ "" = 1, m = 0.001 }` after `Quantity units`: each unit and its factor.
     fn parse_units(&mut self, start: Span) -> Result<TypeExpr, SyntaxError> {
         self.expect(&TokenKind::LBrace)?;
         let mut units = IndexMap::new();
@@ -592,7 +592,7 @@ impl Parser {
                     token.span,
                 ));
             }
-            self.expect(&TokenKind::Colon)?;
+            self.expect(&TokenKind::Symbol(Symbol::Equals))?;
             let factor_value = self.parse_value()?;
             let span = factor_value.provenance.span;
             let factor = match factor_value.kind {
@@ -806,7 +806,7 @@ type Route = {
             "x: Int? y: Int",
             "x: { a: Int }? y: Int",
             "x Int",
-            "x: ",
+            "x = ",
             "x: [Int",
             "x: {[String] Int}",
             "x: Int where",
@@ -819,7 +819,7 @@ type Route = {
     #[test]
     fn test_parse_schema_reads_quantity_units() {
         let schema =
-            parse("type Cpu = Quantity units { \"\": 1, m: 0.001 }\nshare: Quantity").unwrap();
+            parse("type Cpu = Quantity units { \"\" = 1, m = 0.001 }\nshare: Quantity").unwrap();
         let TypeKind::Measure(cpu) = &schema.types["Cpu"].ty.kind else {
             panic!("Cpu is a quantity type");
         };
@@ -832,19 +832,19 @@ type Route = {
         );
         let cases = [
             (
-                "type T = Quantity units { \"m s\": 1 }",
+                "type T = Quantity units { \"m s\" = 1 }",
                 SyntaxErrorKind::InvalidUnit("m s".to_owned()),
             ),
             (
-                "type T = Quantity units { m: 0 }",
+                "type T = Quantity units { m = 0 }",
                 SyntaxErrorKind::InvalidUnitFactor,
             ),
             (
-                "type T = Quantity units { m: -1 }",
+                "type T = Quantity units { m = -1 }",
                 SyntaxErrorKind::InvalidUnitFactor,
             ),
             (
-                "type T = Quantity units { m: 1, m: 2 }",
+                "type T = Quantity units { m = 1, m = 2 }",
                 SyntaxErrorKind::DuplicateKey("m".to_owned()),
             ),
         ];
@@ -985,7 +985,7 @@ pick: Mode
             panic!("a list default gives a list type");
         };
         assert_eq!(element.kind, builtin(BuiltinType::String));
-        let TypeKind::Record(record) = field_type("x = { rps: 10, burst: [1] }") else {
+        let TypeKind::Record(record) = field_type("x = { rps = 10, burst = [1] }") else {
             panic!("an object default gives a record type");
         };
         assert_eq!(record.fields.keys().collect::<Vec<_>>(), ["rps", "burst"]);

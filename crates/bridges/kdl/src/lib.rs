@@ -38,9 +38,9 @@ use miette::SourceSpan;
 // Constants
 // ========================================================================
 
-/// Rule K1: a node with one argument only, to an entry `name: value`.
+/// Rule K1: a node with one argument only, to an entry `name = value`.
 pub const K1_ONE_ARGUMENT: RuleId = RuleId::new(Format::Kdl, 1);
-/// Rule K2: a node with two or more arguments only, to `name: [values]`.
+/// Rule K2: a node with two or more arguments only, to `name = [values]`.
 pub const K2_ARGUMENTS: RuleId = RuleId::new(Format::Kdl, 2);
 /// Rule K3: a node with properties or children and no arguments, to a block.
 pub const K3_BLOCK: RuleId = RuleId::new(Format::Kdl, 3);
@@ -48,7 +48,7 @@ pub const K3_BLOCK: RuleId = RuleId::new(Format::Kdl, 3);
 pub const K4_LABELLED_BLOCK: RuleId = RuleId::new(Format::Kdl, 4);
 /// Rule K5: a node with nothing but its name, to an empty Object.
 pub const K5_EMPTY: RuleId = RuleId::new(Format::Kdl, 5);
-/// Rule K6: any other shape, to `name { "@args": [...], ... }`.
+/// Rule K6: any other shape, to `name { "@args" = [...], ... }`.
 pub const K6_GENERAL: RuleId = RuleId::new(Format::Kdl, 6);
 /// Rule K7: siblings repeating a name, unlabelled; an error without a schema.
 pub const K7_REPEATED: RuleId = RuleId::new(Format::Kdl, 7);

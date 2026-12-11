@@ -32,7 +32,7 @@ describe("darl", function()
     end)
     write_file(dir .. "/app.schema.darl", SCHEMA)
     local path = dir .. "/app.darl"
-    write_file(path, "#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n")
+    write_file(path, "#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n")
     assert.are.same({ port = 443, mode = "fast" }, darl.load_file(path))
   end)
 

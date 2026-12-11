@@ -1,6 +1,6 @@
 # A bare word is a symbol, a name from a fixed set; a quoted word is a string.
 # A symbol may start with `-`, as in `-inf`.
-theme: dark
-title: "Dark mode"
-modes: [fast, safe]
-floor: -inf
+theme = dark
+title = "Dark mode"
+modes = [fast, safe]
+floor = -inf

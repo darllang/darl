@@ -101,7 +101,7 @@ comment  ::= "#" (any character except LF)*
 A comment runs from `#` to the end of the line and is ignored. The newline that ends it is still a token. A `#` inside a string starts no comment.
 
 ```text
-port: 8080   # the listening port
+port = 8080  # the listening port
 ```
 
 ### 1.4 Directives
@@ -124,7 +124,7 @@ path_text  ::= (any character except LF)+        (* leading and trailing blanks 
 #:darl 0.0
 #:schema ./server.schema.darl
 
-name: "api-gateway"
+name = "api-gateway"
 ```
 
 ### 1.5 Identifiers and keywords
@@ -156,7 +156,7 @@ r"C:\path": 3
 ```
 
 ```text
-true: 1          # DRL0013: expected a key, found a literal
+true = 1         # DRL0013: expected a key, found a literal
 ```
 
 A string with a hole cannot be a key (`DRL0004`, [section 1.11](#111-holes)).
@@ -176,8 +176,8 @@ escape   ::= "\n" | "\t" | "\r" | '\"' | "\\" | "\$"
 - `${` starts a hole ([section 1.11](#111-holes)); `\$` writes a literal `$`. A `$` not followed by `{` is literal.
 
 ```text
-greeting: "line\nbreak \"quoted\" \u{e9}"
-price: "cost \${5}"          # the text cost ${5}
+greeting = "line\nbreak \"quoted\" \u{e9}"
+price = "cost \${5}"         # the text cost ${5}
 ```
 
 #### 1.7.2 Raw strings
@@ -191,9 +191,9 @@ raw_string  ::= "r" "#"* '"' (any character except LF)* '"' "#"*
 - `r` starts a raw string only when `"` or `#` follows it directly; otherwise `r` begins an identifier.
 
 ```text
-pattern: r"^\d+\.\d+$"
-quoted: r#"she said "hi""#
-label: r"${not_a_hole}"
+pattern = r"^\d+\.\d+$"
+quoted = r#"she said "hi""#
+label = r"${not_a_hole}"
 ```
 
 #### 1.7.3 Multi-line strings
@@ -210,7 +210,7 @@ indent     ::= blank*
 - Escapes and holes are read after the indentation is removed, as in quoted strings.
 
 ```text
-script: """
+script = """
     #!/bin/sh
     echo "starting"
       exec app --port ${PORT}
@@ -220,7 +220,7 @@ script: """
 The value of `script` is four lines, the last indented by two spaces, with a hole for `PORT`; it is a template ([section 2.8](#28-holes-and-templates)).
 
 ```text
-text: """inline"""       # DRL0010
+text = """inline"""      # DRL0010
 ```
 
 ### 1.8 Numbers and quantities
@@ -253,12 +253,12 @@ digits    ::= digit+
 - A number may have at most 4096 digits, counted after removing `_` and including the fraction and exponent digits (`DRL4002`). An exponent too large to store is `DRL0011`.
 
 ```text
-zero: 0
-negative: -42
-big: 9_223_372_036_854_775_807
-ratio: 0.25
-scientific: 6.02e23
-tiny: -1e-5
+zero = 0
+negative = -42
+big = 9_223_372_036_854_775_807
+ratio = 0.25
+scientific = 6.02e23
+tiny = -1e-5
 ```
 
 #### 1.8.3 Quantities
@@ -278,13 +278,13 @@ What a unit means is decided by a type ([section 2.5](#25-quantities)).
 
 ### 1.9 Operators
 
-These operator and punctuation tokens appear in schema files, and in data files only inside types and `where` clauses ([section 3.9](#39-types-in-a-document)). The lexer reads the longest one that matches.
+These operator and punctuation tokens appear in schema files, and in data files only inside types and `where` clauses ([section 3.9](#39-types-in-a-document)), apart from the `=` that starts an entry's value ([section 3.2](#32-entries)). The lexer reads the longest one that matches.
 
 ```text
 ==>  ==  !=  =~  <=  >=  <  >  =  &&  ||  !  +  -  *  /  %  |  ?  @  .  (  )
 ```
 
-- In a data file, an operator anywhere but a type or `where` clause is `DRL0012`, naming its first character, except `@` directly followed by a name, which annotates a value ([section 2.10](#210-annotations)).
+- In a data file, an operator anywhere but a type or `where` clause is `DRL0012`, naming its first character, except the `=` of an entry and `@` directly followed by a name, which annotates a value ([section 2.10](#210-annotations)).
 - A `-` or `+` directly followed by a digit starts a literal word even where operators are allowed, so `it -1` is `it` followed by the integer `-1`. Write binary operators with spaces: `it - 1`.
 - `-` inside an identifier is part of it, so `a-b` is one identifier, not a subtraction.
 - `.` ends an identifier, so `parent.port` is three tokens. Inside a literal word `.` is part of the number, so `1.5` is one decimal.
@@ -312,14 +312,14 @@ hole_name  ::= ident ("." ident)*
 A hole may stand alone as a value or appear inside a quoted or multi-line string. Raw strings never contain holes.
 
 ```text
-port: ${PORT}
-host: ${db.host}
-url: "http://${HOST}:${root.port}/v1"
+port = ${PORT}
+host = ${db.host}
+url = "http://${HOST}:${root.port}/v1"
 ```
 
 ```text
-port: ${PORT         # DRL0014
-port: ${1PORT}       # DRL0006
+port = ${PORT         # DRL0014
+port = ${1PORT}       # DRL0006
 ```
 
 ## 2. Values
@@ -340,7 +340,7 @@ Every value has exactly one kind. The syntax writes the first group directly. Th
 | Symbol    | `dark`, `fast-path`            | a name from a fixed set, written bare  |
 | Quantity  | `30s`, `512MiB`, `500m`, `25%` | amount and unit, meaning not yet fixed |
 | List      | `[1, 2]`                       | ordered, items of any kinds            |
-| Object    | `{ a: 1 }`, blocks             | ordered keys, each key once            |
+| Object    | `{ a = 1 }`, blocks             | ordered keys, each key once            |
 | Hole      | `${NAME}`, `${root.path}`      | a value supplied later                 |
 | Template  | `"http://${HOST}"`             | a string containing holes              |
 | Annotated | `@Ref "MyBucket"`              | a value marked for its reader          |
@@ -366,8 +366,8 @@ A Measure is a value of a schema-defined quantity type, such as `K8sCpu` ([secti
 `null` is a value. A key whose value is `null` is present; this differs from a key that is missing ([section 6.6](#66-optional-missing-and-null)). `true` and `false` are the only booleans.
 
 ```text
-enabled: "yes"      # the string "yes"; bare `yes` is a symbol, not a boolean
-nothing: null
+enabled = "yes"     # the string "yes"; bare `yes` is a symbol, not a boolean
+nothing = null
 ```
 
 ### 2.3 Numbers
@@ -393,9 +393,9 @@ Infinity is a kind of its own, not an Int or a Decimal. In predicates it is the 
 There is no NaN. It is neither ordered nor equal to itself, so no `where` clause could say anything about it.
 
 ```text
-max_grad_norm: inf          # +∞ where the type is `Decimal | Inf`
-floor: -inf
-label: "inf"                # always a string
+max_grad_norm = inf         # +∞ where the type is `Decimal | Inf`
+floor = -inf
+label = "inf"               # always a string
 ```
 
 ### 2.4 Strings
@@ -403,8 +403,8 @@ label: "inf"                # always a string
 A String is a sequence of Unicode scalar values, always written in quotes: a quoted string, a raw string, or a multi-line string ([section 1.7](#1-lexical-structure)). It is free text.
 
 ```text
-title: "Dark mode"       # a string
-country: "NO"            # a string, never a boolean
+title = "Dark mode"       # a string
+country = "NO"            # a string, never a boolean
 ```
 
 #### 2.4.1 Symbols
@@ -412,8 +412,8 @@ country: "NO"            # a string, never a boolean
 A Symbol is a bare identifier in a value position: a name from a fixed set, such as a mode or a theme. `dark` and `"dark"` are different kinds: the first is a symbol, the second a string.
 
 ```text
-theme: dark              # a symbol
-modes: [fast, safe]      # a list of symbols
+theme = dark              # a symbol
+modes = [fast, safe]      # a list of symbols
 ```
 
 - An enum accepts a symbol by its name ([section 4.8.5](#485-enums)), and `Ident` accepts any symbol, since a symbol is identifier-shaped. `String` rejects one (`DRL2002`), with the quoted form suggested, so free text is always quoted.
@@ -451,20 +451,20 @@ A Duration or Size keeps the amount and unit it was written with, so `90s` stays
 Addresses, CIDR ranges, versions, dates, times, URLs, and paths have no literal form. They are written as strings, and a schema reads each string with the grammar of its type ([section 2.7](#27-grammars-of-typed-kinds)). A string read this way is checked as strictly as a dedicated literal would be.
 
 ```text
-host: "10.0.0.1"
-version: "1.4.0"
-day: "2026-11-28"
+host = "10.0.0.1"
+version = "1.4.0"
+day = "2026-11-28"
 ```
 
 Unquoted, these are errors. A literal word absorbs `.`, `:`, and `/` so that the whole text is reported:
 
 ```text
-host: 10.0.0.1           # DRL0007: quote it if it is text
-day: 2026-11-28          # DRL0007
-at: 12:30:00             # DRL0007
-host: fe80::1            # DRL0013: expected a newline or `,`, found `:`
-cert: /etc/ssl/api.pem   # DRL0012: unexpected character `/`
-url: https://example.com # DRL0012
+host = 10.0.0.1           # DRL0007: quote it if it is text
+day = 2026-11-28          # DRL0007
+at = 12:30:00             # DRL0007
+host = fe80::1            # DRL0013: expected a newline or `,`, found `:`
+cert = /etc/ssl/api.pem   # DRL0012: unexpected character `/`
+url = https://example.com # DRL0012
 ```
 
 Keeping one literal form per kind means parsing never depends on a schema, and new types never add syntax.
@@ -491,10 +491,10 @@ A schema reads a string as a typed kind with the grammar below. The same grammar
 - A CIDR value keeps its address as written; bits beyond the prefix need not be zero.
 
 ```text
-day: "2026-02-29"                       # not a Date: 2026 is not a leap year
-at: "2026-11-28T12:30:00.500-00:00"     # a DateTime
-net: "10.0.0.0/8"                       # a CIDR
-version: "2.0.0-rc.1"                   # a SemVer
+day = "2026-02-29"                       # not a Date: 2026 is not a leap year
+at = "2026-11-28T12:30:00.500-00:00"     # a DateTime
+net = "10.0.0.0/8"                       # a CIDR
+version = "2.0.0-rc.1"                   # a SemVer
 ```
 
 ### 2.8 Holes and templates
@@ -511,8 +511,8 @@ A Hole is a value that is not in the document. It has one of two forms ([section
 A hole may appear anywhere a value may: as an entry value, a list item, or a value in an inline object. A hole is never a key or part of a dotted path (`DRL0004`), because paths and closed records need fixed keys.
 
 ```text
-port: ${PORT}
-replicas: [${root.port}, ${REPLICAS}]
+port = ${PORT}
+replicas = [${root.port}, ${REPLICAS}]
 ${KEY}: 1                # DRL0004
 route."/${ID}" {}        # DRL0004
 ```
@@ -522,7 +522,7 @@ route."/${ID}" {}        # DRL0004
 A quoted or multi-line string that contains at least one hole is a Template: a sequence of text parts and holes. A string whose only holes were escaped with `\$` is a plain String. When every hole of a template is bound to a scalar, the template becomes a String ([section 6.8](#68-hole-binding)).
 
 ```text
-url: "http://${HOST}:${root.server.port}/v1"
+url = "http://${HOST}:${root.server.port}/v1"
 ```
 
 #### 2.8.3 Holes in other formats
@@ -543,12 +543,12 @@ A value may carry an annotation: `@` and a name, written directly before the val
 - The name is an identifier, written directly after `@`; `@ Ref` is `DRL0012`.
 - A schema accepts an annotated value only where its type is annotated with the same name, as in `bucket: String | @Ref String` ([section 4.8.9](#489-annotated-types)), or is `Any`.
 - Two annotated values are equal when their names and their values are equal; they have no order. Predicates have no syntax for annotations, so a predicate compares an annotated value only with another value from the configuration.
-- Paths pass through annotations: in `joined: @Join [",", ["a", "b"]]`, the path `joined[1][0]` is `"a"`.
+- Paths pass through annotations: in `joined = @Join [",", ["a", "b"]]`, the path `joined[1][0]` is `"a"`.
 
 ```text
-bucket: @Ref "MyBucket"
-name: @Sub "${Env}-logs"
-joined: @Join [",", ["a", "b"]]
+bucket = @Ref "MyBucket"
+name = @Sub "${Env}-logs"
+joined = @Join [",", ["a", "b"]]
 ```
 
 These annotations, which mark values for the program reading the configuration, are different from the field annotation `@env` in schemas, which tells a checking tool where to read a value ([section 4.11](#411-environment-variables)).
@@ -563,7 +563,7 @@ This chapter defines the structure of a Darl data file and the value tree it den
 document  ::= NL* directive? (items | value NL*) EOF
 items     ::= NL* (item (sep NL* item)* sep?)? NL*
 item      ::= entry | block
-entry     ::= key_path ":" value
+entry     ::= key_path "=" value
 block     ::= ident ("." key)* "{" items "}"
 key_path  ::= key ("." key)*
 key       ::= ident | string | raw_string
@@ -577,14 +577,14 @@ list      ::= "[" NL* (value (("," | NL) NL* value)* ("," | NL)?)? NL* "]"
 object    ::= "{" items "}"                  (* entries only, no blocks *)
 ```
 
-`NL` is the newline token and `EOF` the end of input. A document denotes one value, the root. A document of items denotes an object: the items are its members, and an empty document is the empty object. A document may instead hold a single value of any kind, such as a list of records; it is a value when its first token cannot start an item (`[`, `{`, a number, a quantity, a hole, `true`, `false`, or `null`), or when it is a lone word or string with nothing after it but newlines. Nothing may follow a root value (`DRL0013`). A first token followed by `:` always starts an entry.
+`NL` is the newline token and `EOF` the end of input. A document denotes one value, the root. A document of items denotes an object: the items are its members, and an empty document is the empty object. A document may instead hold a single value of any kind, such as a list of records; it is a value when its first token cannot start an item (`[`, `{`, a number, a quantity, a hole, `true`, `false`, or `null`), or when it is a lone word or string with nothing after it but newlines. Nothing may follow a root value (`DRL0013`). A first token followed by `=` or `:` always starts an entry.
 
 ```text
 #:schema ./users.schema.darl
 
 [
-  { id: 1, name: "alice" }
-  { id: 2, name: "bob" }
+  { id = 1, name = "alice" }
+  { id = 2, name = "bob" }
 ]
 ```
 
@@ -593,26 +593,26 @@ The syntax accepts any root; a schema decides which roots conform ([section 6.1]
 ```text
 #:schema ./server.schema.darl
 
-name: "api-gateway"
-version: "1.4.0"
+name = "api-gateway"
+version = "1.4.0"
 
 server.api {
-  host: "0.0.0.0"
-  port: 8080
-  timeout: 30s
+  host = "0.0.0.0"
+  port = 8080
+  timeout = 30s
 
   route."/users" {
-    handler: "users"
-    methods: ["GET", "POST"]
-    limits: { rps: 100, burst: 20 }
+    handler = "users"
+    methods = ["GET", "POST"]
+    limits = { rps = 100, burst = 20 }
   }
-  route."/health" { handler: "ok" }
+  route."/health" { handler = "ok" }
 }
 ```
 
 #### 3.1.1 Line breaks
 
-A newline separates items, so most documents need no commas. It does not end an item that cannot end yet: the next line continues it when the line ends inside parentheses, after a binary operator, `where`, `:`, `=`, or `|`, or when the next line starts with a binary operator other than `-` and `+`, `=`, `|`, or `where` not followed by `:`. Within `[...]` and `{...}`, newlines separate list items and members as usual.
+A newline separates items, so most documents need no commas. It does not end an item that cannot end yet: the next line continues it when the line ends inside parentheses, after a binary operator, `where`, `:`, `=`, or `|`, or when the next line starts with a binary operator other than `-` and `+`, `=`, `|`, or `where` not followed by `=` or `:`. Within `[...]` and `{...}`, newlines separate list items and members as usual.
 
 ```text
 port: Int where 1 <= it &&
@@ -621,24 +621,24 @@ type Mode =
   enum { fast, safe }        # continues after `=`
 type Id = Int
   | String                   # continues before `|`
-where: true                  # a field named where: `where` before `:` is a key
+where = true                 # a key named where: `where` before `=` is a key
 ```
 
 A new line starts a new item wherever the previous one can end, so a missing separator is still found where it is missing.
 
 ### 3.2 Entries
 
-An entry `key: value` adds the member `key` with that value to the enclosing object. The value must start on the same line as the `:`. A dotted key `a.b.c: value` places the value at that path, creating the objects on the way as in [section 3.3.3](#333-merging-paths); a key that contains `.` is quoted.
+An entry `key = value` adds the member `key` with that value to the enclosing object. The value must start on the same line as the `=`. A dotted key `a.b.c = value` places the value at that path, creating the objects on the way as in [section 3.3.3](#333-merging-paths); a key that contains `.` is quoted.
 
 ```text
-port: 8080
-"quoted key": 1
-server.port: 8080          # { "server": { "port": 8080 } }
-"app.io/name": "web"       # one key, quoted because of the dot
+port = 8080
+"quoted key" = 1
+server.port = 8080          # { "server": { "port": 8080 } }
+"app.io/name" = "web"       # one key, quoted because of the dot
 ```
 
 ```text
-port:
+port =
   8080                   # DRL0013: expected a value, found newline
 ```
 
@@ -646,22 +646,22 @@ port:
 
 #### 3.3.1 Blocks
 
-A block `name { items }` adds the member `name` whose value is the object its items denote. It is the same as the entry `name: { items }`, except that a block body may itself contain blocks. The name of a block is an identifier; a quoted name is read as a key and needs `:` (`DRL0013`). The `{` must be on the same line as the name and path.
+A block `name { items }` adds the member `name` whose value is the object its items denote. It is the same as the entry `name = { items }`, except that a block body may itself contain blocks. The name of a block is an identifier; a quoted name is read as a key and needs `=` (`DRL0013`). The `{` must be on the same line as the name and path.
 
 ```text
 logging {
-  level: "info"
+  level = "info"
 }
 ```
 
-denotes the same value as `logging: { level: info }`.
+denotes the same value as `logging = { level = info }`.
 
 #### 3.3.2 Dotted block heads
 
 A block's head may be a path: its name, then `.` and a key, any number of times. Each key after a dot is an identifier or a string, and `server.api {` is the same as `server."api" {`. A block headed `name.k1. ... .kn` places its body at that path: each key adds one level of object nesting. A path has no whitespace around its dots: `server .api {`, `server. api {`, and the space-separated `route "/users" {` are all `DRL0013`. The same holds for dotted keys.
 
 ```text
-resource.aws_instance.web { ami: "ami-123" }
+resource.aws_instance.web { ami = "ami-123" }
 ```
 
 denotes
@@ -672,11 +672,11 @@ denotes
 
 #### 3.3.3 Merging paths
 
-Blocks and entries whose paths share a prefix merge. The objects a path creates on the way are label groups: a label group may be extended only by further dotted blocks and dotted entries through it, and each adds its body or value under its own keys. Groups merge at every level, so items sharing the first keys share those objects. A block or plain entry with a group's name is a duplicate key (`DRL0002`), so `server.port: 80` and `server { host: "a" }` cannot both appear; write `server.host: "a"` instead.
+Blocks and entries whose paths share a prefix merge. The objects a path creates on the way are label groups: a label group may be extended only by further dotted blocks and dotted entries through it, and each adds its body or value under its own keys. Groups merge at every level, so items sharing the first keys share those objects. A block or plain entry with a group's name is a duplicate key (`DRL0002`), so `server.port = 80` and `server { host = "a" }` cannot both appear; write `server.host = "a"` instead.
 
 ```text
-resource.aws_instance.web { ami: "ami-123" }
-resource.aws_instance.db { ami: "ami-456" }
+resource.aws_instance.web { ami = "ami-123" }
+resource.aws_instance.db { ami = "ami-456" }
 resource.s3_bucket.logs {}
 ```
 
@@ -698,23 +698,23 @@ A member keeps the position where its key first appears. A label group is not a 
 Blocks may appear at the top of a document and inside block bodies. An inline object holds entries only: a block inside one is `DRL0001`.
 
 ```text
-limits: { inner { a: 1 } }     # DRL0001
+limits = { inner { a = 1 } }   # DRL0001
 ```
 
 ### 3.4 Separators
 
 - Items are separated by a comma or a newline. Any number of blank lines may follow a separator. A trailing separator before `}` or the end of input is allowed.
-- A block ends at its `}`, so it needs no separator before the next item: `a { b: 1 } c: 2` is valid. After an entry, even one whose value is an inline object, a separator is required.
-- Two separators with no item between them are an error unless the second is a newline: `a: 1,,b: 2` is `DRL0013`.
+- A block ends at its `}`, so it needs no separator before the next item: `a { b = 1 } c = 2` is valid. After an entry, even one whose value is an inline object, a separator is required.
+- Two separators with no item between them are an error unless the second is a newline: `a = 1,,b = 2` is `DRL0013`.
 
 ```text
-a: 1, b: 2,
-c: 3
+a = 1, b = 2,
+c = 3
 ```
 
 ```text
-a: 1 b: 2                  # DRL0013: expected a newline or `,`
-greeting: hello world      # DRL0013: free text must be quoted
+a = 1 b = 2                 # DRL0013: expected a newline or `,`
+greeting = hello world      # DRL0013: free text must be quoted
 ```
 
 The same rules apply between the items of a block body and of an inline object, so newlines may separate the entries of an inline object.
@@ -724,18 +724,18 @@ The same rules apply between the items of a block body and of an inline object, 
 A list holds values separated by commas or newlines, with an optional trailing separator. Newlines are allowed after `[`, between items, and before `]`. A newline cannot come between an item and the comma that follows it.
 
 ```text
-methods: [
+methods = [
   GET
   POST,
 ]
-sinks: [
-  { kind: file, path: "/var/log/app.log" }
-  { kind: stdout }
+sinks = [
+  { kind = file, path = "/var/log/app.log" }
+  { kind = stdout }
 ]
 ```
 
 ```text
-xs: [1 2]                  # DRL0013: expected `,`, a newline, or `]`
+xs = [1 2]                 # DRL0013: expected `,`, a newline, or `]`
 ```
 
 Items may be of any kind, including lists and inline objects. Repeated items of a configuration are written as a list of objects, not as repeated blocks.
@@ -745,19 +745,19 @@ Items may be of any kind, including lists and inline objects. Repeated items of 
 An inline object `{ items }` is an object value written in place. It holds entries separated as in [section 3.4](#34-separators), and no blocks.
 
 ```text
-limits: { rps: 100, burst: 20 }
-inline: { nested: { deep: [1, [2, 3]] } }, after: 1
+limits = { rps = 100, burst = 20 }
+inline = { nested = { deep = [1, [2, 3]] } }, after = 1
 ```
 
 ### 3.7 Duplicate keys
 
 Each key appears at most once in an object. Every other repetition is `DRL0002`, reported at the later occurrence:
 
-1. Two entries with the same key: `port: 8080` then `port: 9090`.
+1. Two entries with the same key: `port = 8080` then `port = 9090`.
 2. Two blocks with the same name: `server {}` then `server {}`.
-3. Two items with the same path: `route.a {}` then `route.a {}`, or `server.port: 80` then `server.port: 81`.
-4. An entry and a dotted item through the same name, in either order: `route: 1` then `route.a {}`.
-5. A block and a dotted item through the same name, in either order: `server {}` then `server.port: 80`.
+3. Two items with the same path: `route.a {}` then `route.a {}`, or `server.port = 80` then `server.port = 81`.
+4. An entry and a dotted item through the same name, in either order: `route = 1` then `route.a {}`.
+5. A block and a dotted item through the same name, in either order: `server {}` then `server.port = 80`.
 
 Keys compare exactly, as strings: `port` and `"port"` are the same key.
 
@@ -801,7 +801,7 @@ type_decl   ::= "type" Name "=" type ("where" expr)?
 
 type Port = Int where 1 <= it <= 65535
 
-name: "api"                           # untyped, as always
+name = "api"                          # untyped, as always
 port: Port = 8080
 server {
   workers: Int = 8 where 1 <= it <= 64
@@ -810,8 +810,8 @@ server {
 ```
 
 - `type` and `where` are as in schemas ([Schemas](#4-schemas), [Predicates](#5-predicates)); a `where` clause may name siblings.
-- An entry is typed when an `=` follows its key's `:` on the same item, outside any brackets. No value contains `=`, so `mode: fast` is the symbol `fast` and `mode: Mode = fast` is a typed entry.
-- `type` followed by a name and `=` is a declaration; `type` followed by anything else is a key, so `type: "x"` and `type x { ... }` mean what they always did. A declaration inside a block is `DRL0018`.
+- An entry is typed when its key is followed by `:`, which always starts a type, as in schemas; `=` always starts a value. So `mode = fast` is the symbol `fast`, and `mode: Mode = fast` is a typed entry. A typed entry needs its value: `mode: Mode` alone is `DRL0013`.
+- `type` followed by a name and `=` is a declaration; `type` followed by anything else is a key, so `type = "x"` and `type x { ... }` mean what they always did. A declaration inside a block is `DRL0018`.
 - A typed entry inside a list is `DRL0029`, since a list's items have no keys to attach a type to; write the list's type on its entry instead, as `ports: [Int] = [80, 443]`.
 - A typed entry inside a typed entry's value is `DRL0030`, since the outer type already describes the value.
 - The value of a typed entry is ordinary data: the document's value tree is the same with or without the types.
@@ -827,7 +827,7 @@ server {
 A block headed by a path of `n + 1` keys counts `n + 1` levels, one per key. The nesting error points at the bracket that crosses the limit. Schemas use the same nesting limit for nested types and predicate expressions.
 
 ```text
-a: [[[ ... ]]]             # 129 nested lists: DRL4001
+a = [[[ ... ]]]            # 129 nested lists: DRL4001
 ```
 
 ## 4. Schemas
@@ -884,7 +884,7 @@ postfix      ::= annotation? primary "?"*
 primary      ::= builtin | ident | "Quantity" "units" units | "enum" "{" members "}"
                | "[" type "]" | "{" "[" type "]" ":" type "}" | "{" record_items "}"
                | "(" type ")"
-units        ::= "{" NL* (unit ":" number ("," | NL)? NL*)* "}"
+units        ::= "{" NL* (unit "=" number ("," | NL)? NL*)* "}"
 unit         ::= ident | string
 members      ::= NL* ((ident | string) ("," | NL)? NL*)*
 ```
@@ -1032,7 +1032,7 @@ A quantity default is read with the default units ([section 2.5](#25-quantities)
 retries = 3 where it >= 0
 timeout = 30s
 tags = ["a", "b"]
-limits = { rps: 10 }
+limits = { rps = 10 }
 ```
 
 A default with no single type is `DRL0024`: a symbol, an empty list, `null`, a list whose items have different types, or a hole or template.
@@ -1144,10 +1144,10 @@ zones: @GetAZs String              # @GetAZs ""
 
 ### 4.9 Quantity types
 
-`Quantity units { u1: f1, ... }` declares a quantity type with its own units. Each unit is an identifier of ASCII letters, `%`, or `""`, and each factor is a positive integer or decimal: the exact value of one unit in the base unit. The unit `""` lets a bare number stand for that many base units.
+`Quantity units { u1 = f1, ... }` declares a quantity type with its own units. Each unit is an identifier of ASCII letters, `%`, or `""`, and each factor is a positive integer or decimal: the exact value of one unit in the base unit. The unit `""` lets a bare number stand for that many base units.
 
 ```text
-type K8sCpu = Quantity units { "": 1, m: 0.001 }
+type K8sCpu = Quantity units { "" = 1, m = 0.001 }
 ```
 
 - Units are separated by commas or newlines, as enum members are. A unit that is neither letters, `%`, nor `""` is `DRL0021`. A factor that is not a positive number is `DRL0022`. A unit listed twice is `DRL0002`.
@@ -1666,7 +1666,7 @@ A value checked against a record must be an object (`DRL2002` otherwise).
 - A listed field whose key is missing takes its default when it has one, is allowed when its type is optional, and is `DRL2003` otherwise.
 
 ```text
-timeot: 5                  # DRL2004: unknown key; did you mean `timeout`?
+timeot = 5                 # DRL2004: unknown key; did you mean `timeout`?
                            # and DRL2003 for the missing `timeout`
 ```
 
@@ -1690,7 +1690,7 @@ In predicates, `present(x)` tells a missing optional field from a present one ([
 
 ### 6.7 Values supplied when checking
 
-A value supplied when checking, rather than by the configuration, is a field whose value is a hole ([section 6.8](#68-hole-binding)). A schema gives such a field a hole as its default, so a configuration need not mention it; a configuration may also write the hole itself, as `gpus: ${GPUS}`. The reference implementation takes bindings as `--bind NAME=VALUE`, or from a file with `--bind-file FILE`.
+A value supplied when checking, rather than by the configuration, is a field whose value is a hole ([section 6.8](#68-hole-binding)). A schema gives such a field a hole as its default, so a configuration need not mention it; a configuration may also write the hole itself, as `gpus = ${GPUS}`. The reference implementation takes bindings as `--bind NAME=VALUE`, or from a file with `--bind-file FILE`.
 
 ```text
 # Supplied by the deployment, with `--bind REPLICAS_MAX=8`.
@@ -1700,7 +1700,7 @@ replicas: Int where 1 <= it <= replicas_max
 
 - Once its hole is bound, the field is checked like any other.
 - While its hole is unbound, the field is unknown: predicates that read it may be deferred ([section 5.10](#510-three-valued-logic)).
-- When a field holds a single hole and its `where` clause reads only `it`, the clause is part of the hole's type: a solver or contract reasoning about another constraint that reads the hole assumes it. A clause never assumes itself. Above, with `replicas: 3` and no bindings, a solver finds that `replicas` fails when `REPLICAS_MAX = 1`, and that the clause of `replicas_max` fails when `REPLICAS_MAX = 0`.
+- When a field holds a single hole and its `where` clause reads only `it`, the clause is part of the hole's type: a solver or contract reasoning about another constraint that reads the hole assumes it. A clause never assumes itself. Above, with `replicas = 3` and no bindings, a solver finds that `replicas` fails when `REPLICAS_MAX = 1`, and that the clause of `replicas_max` fails when `REPLICAS_MAX = 0`.
 - A binding whose name is not the first segment of a `${NAME}` hole in the configuration or in a schema default is `DRL5002`.
 
 ### 6.8 Hole binding
@@ -1723,8 +1723,8 @@ Each hole in a template is bound as above. A hole bound to a scalar is replaced 
 
 ```text
 server {
-  port: 8080
-  url: "https://${PUBLIC_HOST}:${root.server.port}"
+  port = 8080
+  url = "https://${PUBLIC_HOST}:${root.server.port}"
 }
 ```
 
@@ -1780,7 +1780,7 @@ world_size: Int where it == tensor * 2 && it <= gpus
 port: Int
 ```
 
-With `tensor: 4`, `world_size: 8`, `port: ${PORT}`, and no bindings, the check passes and defers three contracts. Written as JSON, as a checking tool may write them:
+With `tensor = 4`, `world_size = 8`, `port = ${PORT}`, and no bindings, the check passes and defers three contracts. Written as JSON, as a checking tool may write them:
 
 ```json
 [
@@ -1797,7 +1797,7 @@ With `tensor: 4`, `world_size: 8`, `port: ${PORT}`, and no bindings, the check p
 
 A checking tool may also write a `where` clause's residual: the condition with every known value written in, reading only literals and one variable per hole it waits for. Each variable has a name, `v1`, `v2`, in the order the condition first reads them; the hole; the kind of value it holds; and the constraints its declared types add, written over the variable. A residual is closed, so it can be decided without the configuration or the schema. For `world_size` above, `it == tensor * 2` is known to hold, so the residual is `8 <= v1`, where `v1` is `GPUS`, an `Int`. A residual reads `present(x)` of a variable as true, since a bound hole has a value, and a tool writes none for a condition that reads an unbound hole through `max`, `min`, `sum`, a quantifier, `[*]`, or a template.
 
-A reference hole that leads to an unbound external hole waits for the external name: `url: "http://${HOST}:${root.port}"` with `port: ${PORT}` needs `HOST` and `PORT`.
+A reference hole that leads to an unbound external hole waits for the external name: `url = "http://${HOST}:${root.port}"` with `port = ${PORT}` needs `HOST` and `PORT`.
 
 ### 6.12 Diagnostic codes
 
@@ -1960,7 +1960,7 @@ A file may name the version it was written for in a `#:darl` header, its first d
 #:darl 0.0
 #:schema ./server.schema.darl
 
-name: "api-gateway"
+name = "api-gateway"
 ```
 
 - A tool reads a file whose version has the tool's major version and a minor version no newer than the tool's. A newer minor or major version is `DRL0026`, naming both versions, since the file may use forms the tool would misread.
@@ -2009,3 +2009,4 @@ Each item records a choice a reader might expect to go the other way, and names 
 21. **Definitions.** `def` names a reusable expression, and a call means its body with the arguments put in place of the parameters, so definitions add no meaning a predicate could not already state ([section 4.3.2](#432-definitions)). The keyword is a noun, as `type` is. Parameters take no types, since every argument is a value the predicate already checks, and recursion is forbidden, so checking still ends and constraints stay expressible for a solver.
 22. **No parameters.** A value supplied when checking is a field whose value is a hole ([section 6.7](#67-values-supplied-when-checking)), so one mechanism, holes, covers it; predicates read one namespace, the fields; and besides `version` and `import`, `type` and `def` are the only top-level declarations.
 23. **References in holes.** A reference hole is written `${root.path}`, with the same `root.` that starts an absolute reference in predicates ([section 5.4](#54-references)), so one spelling names a location everywhere, and `@` is left to annotations. Because a hole name cannot start with `root` or `parent`, references relative to the hole, such as `${parent.port}`, can arrive later as a form that is an error today.
+24. **`=` for values, `:` for types.** Each sign has one meaning in every file: `:` starts a type and `=` starts a value, so a data entry `port = 8080`, a schema field `port: Int = 8080`, and a typed entry in a data file share one form, and no lookahead tells a typed entry from a plain one ([sections 3.2 and 3.9](#32-entries)). Unit factors are values, so `Quantity units { m = 0.001 }` uses `=` too, while map types `{[String]: Int}` keep `:` because both sides are types.

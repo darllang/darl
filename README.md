@@ -29,14 +29,14 @@ A configuration may be Darl, where quantities such as `30m` and `512MiB` are lit
 #:schema ./training.schema.darl
 
 parallelism {
-  tensor: 8
-  pipeline: 4
-  data: 2
-  world_size: 64
+  tensor = 8
+  pipeline = 4
+  data = 2
+  world_size = 64
 }
 
-checkpoint_every: 30m
-data_path: "/datasets/pile"
+checkpoint_every = 30m
+data_path = "/datasets/pile"
 ```
 
 Or an existing JSON, TOML, YAML, or KDL file, checked the same way. This one misspells a value and a key:
@@ -83,7 +83,7 @@ error[DRL2003 missing-field]: `data_path`: required field is missing
 error: 3 problems found
 ```
 
-Darl's syntax stays small: addresses, versions, and dates are strings that the schema types, so `host: "10.0.0.1"` against `host: IPv4` is checked strictly. A small config can carry its own types, as in `workers: Int = 8 where it >= 1`.
+Darl's syntax stays small: addresses, versions, and dates are strings that the schema types, so `host = "10.0.0.1"` against `host: IPv4` is checked strictly. A small config can carry its own types, as in `workers: Int = 8 where it >= 1`.
 
 ## Install
 

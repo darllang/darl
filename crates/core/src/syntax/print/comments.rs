@@ -757,16 +757,16 @@ mod tests {
 # Service settings.
 
 # Shown in the UI.
-title: \"Inventory\"  # display name
-ratio: 0.75
+title = \"Inventory\"  # display name
+ratio = 0.75
 
 server {  # the HTTP side
     # Every interface.
-    host: \"0.0.0.0\"
+    host = \"0.0.0.0\"
 }
 
 route.\"/a\" {  # list items
-    handler: \"list\"
+    handler = \"list\"
 }
 
 # The end.
@@ -776,7 +776,7 @@ route.\"/a\" {  # list items
 
     #[test]
     fn test_collect_comments_never_prints_a_directive() {
-        let text = "#:schema ./s.darl\n#:not a directive in the output\nx: 1\n";
+        let text = "#:schema ./s.darl\n#:not a directive in the output\nx = 1\n";
         let printed = reprint(text);
         assert!(printed.starts_with("# :not a directive"), "{printed}");
         assert!(
@@ -787,41 +787,41 @@ route.\"/a\" {  # list items
 
     #[test]
     fn test_collect_comments_keeps_a_header_set_off_by_a_blank_line() {
-        let text = "# The file.\n\n\nname: \"api\"\n";
-        assert_eq!(reprint(text), "# The file.\n\nname: \"api\"\n");
+        let text = "# The file.\n\n\nname = \"api\"\n";
+        assert_eq!(reprint(text), "# The file.\n\nname = \"api\"\n");
     }
 
     #[test]
     fn test_collect_comments_keeps_them_in_lists_and_before_closing_brackets() {
         let text = "\
-xs: [1,  # one
+xs = [1,  # one
     # two next
     2, 3,  # a pair
-    { a: 1  # inner
-        b: 2 },
+    { a = 1  # inner
+        b = 2 },
     # the end of the list
 ]  # after the list
 
 server {
-    port: 80
+    port = 80
     # the end of the block
 }  # after the block
 ";
         let expected = "\
-xs: [
+xs = [
     1  # one
     # two next
     2  # a pair
     3
     {
-        a: 1  # inner
-        b: 2
+        a = 1  # inner
+        b = 2
     }
     # the end of the list
 ]  # after the list
 
 server {
-    port: 80
+    port = 80
     # the end of the block
 }  # after the block
 ";
@@ -831,13 +831,13 @@ server {
 
     #[test]
     fn test_collect_comments_tells_an_empty_comment_from_a_blank_line() {
-        let text = "# a\n#\n# b\n\nx: 1\n";
+        let text = "# a\n#\n# b\n\nx = 1\n";
         assert_eq!(reprint(text), text);
     }
 
     #[test]
     fn test_scan_comments_skips_strings_and_directives() {
-        let text = "#:darl 0.0\n#:other\na: \"# not one\"  #  kept  \n#\n";
+        let text = "#:darl 0.0\n#:other\na = \"# not one\"  #  kept  \n#\n";
         let texts: Vec<String> = scan_comments(text)
             .unwrap()
             .into_iter()

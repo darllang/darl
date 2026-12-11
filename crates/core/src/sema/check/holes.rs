@@ -350,12 +350,12 @@ mod tests {
     #[test]
     fn test_bind_holes_fills_values_and_templates() {
         let data = r#"
-port: ${PORT}
-url: "http://${db.host}:${root.port}/v1"
-backup: ${root.url}
-left: "${MISSING}-${root.port}"
+port = ${PORT}
+url = "http://${db.host}:${root.port}/v1"
+backup = ${root.url}
+left = "${MISSING}-${root.port}"
 "#;
-        let bound = bind(data, "PORT: 8080\ndb { host: \"10.0.0.1\" }");
+        let bound = bind(data, "PORT = 8080\ndb { host = \"10.0.0.1\" }");
         assert!(bound.diagnostics.is_empty(), "{:?}", bound.diagnostics);
         assert_eq!(*field(&bound, "port"), ValueKind::Int(8080.into()));
         let expected = ValueKind::String("http://10.0.0.1:8080/v1".to_owned());
@@ -369,14 +369,14 @@ left: "${MISSING}-${root.port}"
 
     #[test]
     fn test_bind_holes_reports_bad_references_once() {
-        let bound = bind("a: ${root.b}\nb: ${root.a}\nc: ${root.nowhere}", "");
+        let bound = bind("a = ${root.b}\nb = ${root.a}\nc = ${root.nowhere}", "");
         assert_eq!(codes(&bound), ["DRL5004", "DRL5003"]);
         assert!(matches!(field(&bound, "a"), ValueKind::Hole(_)));
     }
 
     #[test]
     fn test_bind_holes_rejects_containers_inside_strings() {
-        let bound = bind("s: \"x${LIST}\"", "LIST: [1, 2]");
+        let bound = bind("s = \"x${LIST}\"", "LIST = [1, 2]");
         assert_eq!(codes(&bound), ["DRL5005"]);
     }
 }

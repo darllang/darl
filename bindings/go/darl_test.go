@@ -42,7 +42,7 @@ func TestLoadFileFollowsTheSchemaLine(t *testing.T) {
 	dir := t.TempDir()
 	write(t, filepath.Join(dir, "app.schema.darl"), schema)
 	path := filepath.Join(dir, "app.darl")
-	write(t, path, "#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n")
+	write(t, path, "#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n")
 	var cfg config
 	if err := LoadFile(path, &cfg); err != nil {
 		t.Fatal(err)

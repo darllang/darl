@@ -2,6 +2,6 @@
 
 # A document may be one value; this one is a list of records.
 [
-  { id: 1, name: "alice", timeout: 30s }
-  { id: 2, name: "bob", tags: ["admin", "ops"] }
+  { id = 1, name = "alice", timeout = 30s }
+  { id = 2, name = "bob", tags = ["admin", "ops"] }
 ]

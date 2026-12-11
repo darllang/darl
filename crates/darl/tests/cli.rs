@@ -191,7 +191,7 @@ fn test_check_binds_holes_and_checks_their_values() {
     let config = dir.file("c.darl");
     fs::write(
         &config,
-        "port: ${PORT}\nurl: \"http://localhost:${root.port}\"\n",
+        "port = ${PORT}\nurl = \"http://localhost:${root.port}\"\n",
     )
     .unwrap();
     let run = |port: &str| {
@@ -221,7 +221,7 @@ fn test_check_defers_constraints_on_unbound_values() {
     let schema_text = "gpus: Int = ${GPUS}\nworld_size: Int where it <= gpus\nport: Int\n";
     fs::write(&schema, schema_text).unwrap();
     let config = dir.file("c.darl");
-    fs::write(&config, "world_size: 8\nport: ${PORT}\n").unwrap();
+    fs::write(&config, "world_size = 8\nport = ${PORT}\n").unwrap();
     let contracts = dir.file("contracts.json");
     let output = darl(&[
         "check-config",
@@ -266,7 +266,7 @@ fn test_check_merges_files_and_set_flags_in_order() {
     let prod = dir.file("prod.darl");
     fs::write(
         &prod,
-        "server { port: 80 }\nurl: \"${db.host}:${root.server.port}\"\n",
+        "server { port = 80 }\nurl = \"${db.host}:${root.server.port}\"\n",
     )
     .unwrap();
     let run = |extra: &[&str]| {
@@ -336,7 +336,7 @@ fn test_check_lets_references_read_schema_defaults() {
     let schema_text = "port: Int = 8080\nurl: String where it == \"http://h:8080\"\n";
     fs::write(&schema, schema_text).unwrap();
     let config = dir.file("c.darl");
-    fs::write(&config, "url: \"http://h:${root.port}\"\n").unwrap();
+    fs::write(&config, "url = \"http://h:${root.port}\"\n").unwrap();
     let output = darl(&[
         "check-config",
         config.to_str().unwrap(),
@@ -388,7 +388,7 @@ fn test_check_lets_references_read_defaults_inside_unions() {
     let schema_text = "type Unix = { path: String }\ntype Tcp = { port: Int = 80 }\nlisten: Unix | Tcp\nurl: String where it == \"h:80\"\n";
     fs::write(&schema, schema_text).unwrap();
     let config = dir.file("c.darl");
-    fs::write(&config, "listen {}\nurl: \"h:${root.listen.port}\"\n").unwrap();
+    fs::write(&config, "listen {}\nurl = \"h:${root.listen.port}\"\n").unwrap();
     let output = darl(&[
         "check-config",
         config.to_str().unwrap(),
@@ -477,7 +477,7 @@ fn test_check_runs_the_service_example_with_and_without_bindings() {
 fn test_check_applies_a_files_own_types_with_or_without_a_schema() {
     let dir = ScratchDir::new("inline-types");
     let config = dir.file("c.darl");
-    let text = "type Port = Int where 1 <= it <= 65535\ngpus: ${GPUS}\nport: Port = 8080\nworkers: Int = 8 where it <= gpus\nname: \"api\"\n";
+    let text = "type Port = Int where 1 <= it <= 65535\ngpus = ${GPUS}\nport: Port = 8080\nworkers: Int = 8 where it <= gpus\nname = \"api\"\n";
     fs::write(&config, text).unwrap();
     let schema = dir.file("s.darl");
     fs::write(
@@ -524,7 +524,7 @@ fn test_check_reads_a_list_document_against_the_type_it_is_given() {
     )
     .unwrap();
     let config = dir.file("users.darl");
-    let text = "#:schema ./users.schema.darl\n\n[\n  { id: 1, name: \"alice\" }\n  { id: 0, name: \"bob\" }\n]\n";
+    let text = "#:schema ./users.schema.darl\n\n[\n  { id = 1, name = \"alice\" }\n  { id = 0, name = \"bob\" }\n]\n";
     fs::write(&config, text).unwrap();
     let with_type = |ty: &str| {
         stderr(&darl(&[
@@ -568,7 +568,7 @@ fn test_convert_types_strings_by_the_schema_and_checks_again() {
     let text = fs::read_to_string(&out).unwrap();
     assert!(text.starts_with("#:darl 0.0\n#:schema "), "{text}");
     assert!(
-        text.contains("checkpoint_every: 30m\n"),
+        text.contains("checkpoint_every = 30m\n"),
         "typed literal: {text}"
     );
     assert!(!text.contains("precision"), "defaults stay out: {text}");
@@ -687,7 +687,7 @@ fn test_template_mode_reads_holes_in_json_and_toml_strings() {
     ]);
     assert!(output.status.success(), "{}", stderr(&output));
     let text = fs::read_to_string(&converted).unwrap();
-    assert!(text.contains("port: ${PORT}"), "{text}");
+    assert!(text.contains("port = ${PORT}"), "{text}");
 }
 
 #[test]
@@ -724,7 +724,7 @@ fn test_kdl_shapes_follow_the_schema_when_there_is_one() {
     assert!(output.status.success(), "{}", stderr(&output));
     let text = fs::read_to_string(&converted).unwrap();
     assert!(
-        text.contains("tags: [\"web\"]") && text.contains("debug: true"),
+        text.contains("tags = [\"web\"]") && text.contains("debug = true"),
         "{text}"
     );
     let output = darl(&["convert", config.to_str().unwrap(), "-o", "-"]);
@@ -744,7 +744,7 @@ fn test_yaml_streams_convert_one_file_per_document_with_split() {
     let output = darl(&["convert", stream.to_str().unwrap(), "--split"]);
     assert!(output.status.success(), "{}", stderr(&output));
     let second = fs::read_to_string(dir.file("app.2.darl")).unwrap();
-    assert!(second.contains("kind: \"Service\""), "{second}");
+    assert!(second.contains("kind = \"Service\""), "{second}");
     let again = darl(&["convert", stream.to_str().unwrap(), "--split"]);
     assert!(!again.status.success(), "existing outputs need `--force`");
 }
@@ -770,7 +770,7 @@ fn test_convert_keeps_comments_from_toml_yaml_and_kdl() {
         let printed = String::from_utf8(output.stdout).unwrap();
         for comment in [
             "# Settings.\n",
-            "title: \"x\"  # shown\n",
+            "title = \"x\"  # shown\n",
             "    # Every interface.\n",
         ] {
             assert!(
@@ -790,7 +790,7 @@ fn test_convert_keeps_comments_from_toml_yaml_and_kdl() {
         assert!(output.status.success(), "{name}: {}", stderr(&output));
         let printed = String::from_utf8(output.stdout).unwrap();
         assert!(
-            printed.contains("ports: [\n    80  # plain\n    # TLS\n    443\n]\n"),
+            printed.contains("ports = [\n    80  # plain\n    # TLS\n    443\n]\n"),
             "{name} keeps its list comments:\n{printed}"
         );
     }
@@ -800,7 +800,7 @@ fn test_convert_keeps_comments_from_toml_yaml_and_kdl() {
     let output = darl(&["convert", blocks.to_str().unwrap(), "-o", "-"]);
     assert!(output.status.success(), "{}", stderr(&output));
     let printed = String::from_utf8(output.stdout).unwrap();
-    let expected = "# The service.\n#\n# Second.\ntitle: \"x\"  # shown\n\nserver {\n    host: \"h\"\n    # the end\n    # of the block\n}\n";
+    let expected = "# The service.\n#\n# Second.\ntitle = \"x\"  # shown\n\nserver {\n    host = \"h\"\n    # the end\n    # of the block\n}\n";
     assert!(
         printed.ends_with(expected),
         "KDL block comments become line comments:\n{printed}"
@@ -811,7 +811,7 @@ fn test_convert_keeps_comments_from_toml_yaml_and_kdl() {
     let output = darl(&["convert", slashdash.to_str().unwrap(), "-o", "-"]);
     assert!(output.status.success(), "{}", stderr(&output));
     let printed = String::from_utf8(output.stdout).unwrap();
-    let expected = "# /-old \"y\"\nserver {  # the HTTP side\n    host: \"h\"  # /-\"::\"; all\n    # /-tls {\n    #   cert \"a.pem\"\n    # }\n}\n";
+    let expected = "# /-old \"y\"\nserver {  # the HTTP side\n    host = \"h\"  # /-\"::\"; all\n    # /-tls {\n    #   cert \"a.pem\"\n    # }\n}\n";
     assert!(
         printed.ends_with(expected),
         "KDL slashdash and inline comments are kept:\n{printed}"
@@ -833,7 +833,7 @@ fn test_convert_keeps_strings_without_a_schema() {
     let output = convert("valid.json", &out, &[]);
     assert!(output.status.success(), "{}", stderr(&output));
     let text = fs::read_to_string(&out).unwrap();
-    assert!(text.contains("checkpoint_every: \"30m\"\n"), "{text}");
+    assert!(text.contains("checkpoint_every = \"30m\"\n"), "{text}");
 }
 
 #[test]
@@ -855,10 +855,10 @@ fn test_convert_writes_nothing_for_an_invalid_config() {
 fn test_convert_refuses_to_overwrite_without_force() {
     let scratch = ScratchDir::new("overwrite");
     let out = scratch.file("training.darl");
-    fs::write(&out, "keep: me\n").unwrap();
+    fs::write(&out, "keep = me\n").unwrap();
     let refused = convert("valid.json", &out, &[]);
     assert!(!refused.status.success());
-    assert_eq!(fs::read_to_string(&out).unwrap(), "keep: me\n");
+    assert_eq!(fs::read_to_string(&out).unwrap(), "keep = me\n");
     let forced = convert("valid.json", &out, &["--force"]);
     assert!(forced.status.success(), "{}", stderr(&forced));
 }
@@ -900,7 +900,7 @@ fn test_convert_keeps_native_types_only_with_a_schema() {
         stderr(&output)
     );
     let text = fs::read_to_string(&typed).unwrap();
-    assert!(text.contains("released: \"1979-05-27\""), "{text}");
+    assert!(text.contains("released = \"1979-05-27\""), "{text}");
     let checked = darl(&["check-config", typed.to_str().unwrap()]);
     assert!(checked.status.success(), "{}", stderr(&checked));
 }
@@ -909,7 +909,7 @@ fn test_convert_keeps_native_types_only_with_a_schema() {
 fn test_fmt_rewrites_files_in_place_and_check_writes_nothing() {
     let scratch = ScratchDir::new("fmt");
     let messy = scratch.file("messy.darl");
-    let text = "# The service.\n\nname:   \"api\"   # shown\nserver{port:8080, tags:[\"a\",\"b\"]}\n# The end.\n";
+    let text = "# The service.\n\nname =   \"api\"   # shown\nserver{port=8080, tags=[\"a\",\"b\"]}\n# The end.\n";
     fs::write(&messy, text).unwrap();
     let checked = darl(&["fmt", "--check", messy.to_str().unwrap()]);
     assert!(!checked.status.success());
@@ -930,11 +930,11 @@ fn test_fmt_rewrites_files_in_place_and_check_writes_nothing() {
 
 # The service.
 
-name: \"api\"  # shown
+name = \"api\"  # shown
 
 server {
-    port: 8080
-    tags: [\"a\", \"b\"]
+    port = 8080
+    tags = [\"a\", \"b\"]
 }
 
 # The end.
@@ -1106,7 +1106,7 @@ fn test_check_links_imported_schemas_and_reports_in_their_files() {
         "app.schema.darl",
         "import \"./lib/limits.schema.darl\"\nimport \"./lib/net.schema.darl\"\nport: Port\nworkers: Workers\n",
     );
-    write("c.darl", "port: 70000\nworkers: 3\n");
+    write("c.darl", "port = 70000\nworkers = 3\n");
     let config = scratch.file("c.darl");
     let schema = scratch.file("app.schema.darl");
     let output = darl(&[
@@ -1173,7 +1173,7 @@ fn test_check_compat_needs_a_new_major_version_for_breaking_changes() {
     let text = stderr(&output);
     assert!(!output.status.success());
     assert!(
-        text.contains("DRL6001") && text.contains("mode: \"safe\""),
+        text.contains("DRL6001") && text.contains("mode = \"safe\""),
         "{text}"
     );
     let output = compat("version \"2.0.0\"\nmode: enum { fast }\n");
@@ -1210,8 +1210,7 @@ fn test_export_writes_a_checked_config_with_defaults_and_exact_numbers() {
     )
     .unwrap();
     let config = scratch.file("c.darl");
-    let text =
-        "big: 123456789012345678901234567890\nratio: 0.10\ntimeout: 30s\nwhen: \"2026-01-01\"\n";
+    let text = "big = 123456789012345678901234567890\nratio = 0.10\ntimeout = 30s\nwhen = \"2026-01-01\"\n";
     fs::write(&config, text).unwrap();
     let schema_arg = schema.to_str().unwrap();
     let output = darl(&["export", config.to_str().unwrap(), "--schema", schema_arg]);
@@ -1256,11 +1255,11 @@ fn test_infinity_is_a_symbol_the_schema_reads_and_never_a_string() {
         fs::write(&config, text).unwrap();
         darl(&["check-config", config.to_str().unwrap(), "--schema", schema])
     };
-    let output = check("ok.darl", "norm: inf\nfloor: -inf\nplain: 1.5\n");
+    let output = check("ok.darl", "norm = inf\nfloor = -inf\nplain = 1.5\n");
     assert!(output.status.success(), "{}", stderr(&output));
     let text = stderr(&check(
         "bad.darl",
-        "norm: \"inf\"\nfloor: -inf\nplain: inf\n",
+        "norm = \"inf\"\nfloor = -inf\nplain = inf\n",
     ));
     assert!(
         text.contains("`norm`") && text.contains("`plain`"),
@@ -1278,7 +1277,7 @@ fn test_infinity_is_a_symbol_the_schema_reads_and_never_a_string() {
         "-",
     ]);
     let text = String::from_utf8_lossy(&converted.stdout).into_owned();
-    assert!(text.contains("norm: inf\nfloor: -inf"), "{text}");
+    assert!(text.contains("norm = inf\nfloor = -inf"), "{text}");
     let exported = darl(&["export", toml.to_str().unwrap(), "--schema", schema]);
     assert!(!exported.status.success());
     assert!(
@@ -1305,12 +1304,12 @@ fn test_annotations_check_by_name_and_come_from_yaml_tags() {
     };
     let ok = check(
         "ok.darl",
-        "bucket: @Ref \"MyBucket\"\nzones: @GetAZs \"\"\nname: \"x\"\n",
+        "bucket = @Ref \"MyBucket\"\nzones = @GetAZs \"\"\nname = \"x\"\n",
     );
     assert!(ok.status.success(), "{}", stderr(&ok));
     let text = stderr(&check(
         "bad.darl",
-        "bucket: @Sub \"x\"\nzones: \"\"\nname: @Ref \"x\"\n",
+        "bucket = @Sub \"x\"\nzones = \"\"\nname = @Ref \"x\"\n",
     ));
     for path in ["`bucket`", "`zones`", "`name`"] {
         assert!(text.contains(path), "{path}: {text}");
@@ -1322,7 +1321,7 @@ fn test_annotations_check_by_name_and_come_from_yaml_tags() {
     assert!(checked.status.success(), "{}", stderr(&checked));
     let converted = darl(&["convert", yaml.to_str().unwrap(), "-o", "-"]);
     let text = String::from_utf8_lossy(&converted.stdout).into_owned();
-    assert!(text.contains("bucket: @Ref \"MyBucket\""), "{text}");
+    assert!(text.contains("bucket = @Ref \"MyBucket\""), "{text}");
     let exported = darl(&["export", yaml.to_str().unwrap(), "--schema", schema]);
     assert!(!exported.status.success());
     assert!(
@@ -1405,7 +1404,7 @@ fn test_check_settles_range_constraints_without_a_prover() {
     )
     .unwrap();
     let config = dir.file("c.darl");
-    fs::write(&config, "replicas: 1\n").unwrap();
+    fs::write(&config, "replicas = 1\n").unwrap();
     let text = stderr(&darl(&[
         "check-config",
         config.to_str().unwrap(),
@@ -1427,7 +1426,7 @@ fn test_check_settles_deferred_constraints_with_an_external_prover() {
     )
     .unwrap();
     let config = dir.file("c.darl");
-    fs::write(&config, "world_size: 8\n").unwrap();
+    fs::write(&config, "world_size = 8\n").unwrap();
     let run = |prover: &Path, extra: &[&str]| {
         let mut args = vec![
             "check-config",
@@ -1558,7 +1557,7 @@ fn test_check_compat_decides_refinement_changes_with_a_prover() {
         r#"{"verdict":"fails","binding":{"it":"2"}}"#,
     );
     let text = compat(Some(&refuting));
-    assert!(text.contains("DRL6001") && text.contains("x: 2"), "{text}");
+    assert!(text.contains("DRL6001") && text.contains("x = 2"), "{text}");
     // A prover that cannot start is a warning, and the check goes on.
     let text = compat(Some(Path::new("no-such-prover")));
     assert!(
@@ -1703,7 +1702,7 @@ fn test_check_allow_leaves_out_schema_warnings_too() {
     )
     .unwrap();
     let config = dir.file("c.darl");
-    fs::write(&config, "max-min: 5\nmax: 9\nmin: 1\nx: 3\n").unwrap();
+    fs::write(&config, "max-min = 5\nmax = 9\nmin = 1\nx = 3\n").unwrap();
     let run = |extra: &[&str]| {
         let mut args = vec![
             "check-config",
@@ -1727,7 +1726,7 @@ fn test_export_writes_toml_yaml_and_kdl_that_read_back_the_same() {
         "port: Int = 8080\nwhen: Date\nroutes: [{ path: String }]\nnote: (String | Null)?\n";
     fs::write(&schema, schema_text).unwrap();
     let config = scratch.file("c.darl");
-    let text = "when: \"2026-01-01\"\nroutes: [{ path: \"/a\" }, { path: \"/b\" }]\n";
+    let text = "when = \"2026-01-01\"\nroutes = [{ path = \"/a\" }, { path = \"/b\" }]\n";
     fs::write(&config, text).unwrap();
     let export = |config: &Path, to: &str| {
         let schema = schema.to_str().unwrap();
@@ -1778,7 +1777,7 @@ fn test_export_writes_toml_yaml_and_kdl_that_read_back_the_same() {
     }
 
     let with_null = scratch.file("null.darl");
-    fs::write(&with_null, format!("{text}note: null\n")).unwrap();
+    fs::write(&with_null, format!("{text}note = null\n")).unwrap();
     let refused = export(&with_null, "toml");
     assert!(!refused.status.success());
     assert!(
@@ -1843,11 +1842,11 @@ fn test_symbols_round_trip_through_convert_set_infer_and_export() {
     assert!(output.status.success(), "{}", stderr(&output));
     let printed = String::from_utf8(output.stdout).unwrap();
     assert!(
-        printed.contains("mode: fast\nname: \"api\"\n"),
+        printed.contains("mode = fast\nname = \"api\"\n"),
         "enum fields become symbols, strings stay quoted:\n{printed}"
     );
     let config = scratch.file("c.darl");
-    fs::write(&config, "mode: fast\nname: \"api\"\n").unwrap();
+    fs::write(&config, "mode = fast\nname = \"api\"\n").unwrap();
     let set = |extra: &[&str]| {
         let mut args = vec![
             "check-config",

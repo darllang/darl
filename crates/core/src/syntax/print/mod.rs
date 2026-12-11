@@ -26,7 +26,7 @@ use crate::value::{
 
 use self::schema::print_type;
 use super::document::{DARL_RULE, InlineTypes};
-use super::parser::MINUS;
+use super::parser::{ENTRY_SIGN, MINUS};
 use super::version::LanguageVersion;
 
 // ========================================================================
@@ -275,7 +275,7 @@ impl<'a> Printer<'a> {
             .and_then(|inline| inline.entry_at(member.key_provenance));
         if let Some(entry) = typed {
             let ty = print_type(self, &entry.ty, depth);
-            let prefix = format!("{pad}{}: {ty} = ", render_key(key));
+            let prefix = format!("{pad}{}: {ty} {ENTRY_SIGN} ", render_key(key));
             let mut line = format!(
                 "{prefix}{}",
                 self.render_value(&member.value, depth, prefix.len())
@@ -291,7 +291,7 @@ impl<'a> Printer<'a> {
             _ => None,
         };
         let Some(object) = block_object else {
-            let prefix = format!("{pad}{}: ", render_key(key));
+            let prefix = format!("{pad}{} {ENTRY_SIGN} ", render_key(key));
             let value = self.render_value(&member.value, depth, prefix.len());
             self.out.push_str(&format!("{prefix}{value}\n"));
             return;
@@ -436,10 +436,10 @@ impl<'a> Printer<'a> {
             let entries: Vec<String> = object
                 .iter()
                 .map(|(key, member)| {
-                    let key = render_key(key);
+                    let key = format!("{} {ENTRY_SIGN} ", render_key(key));
                     format!(
-                        "{key}: {}",
-                        self.render_value(&member.value, depth + 1, column + key.len() + 2)
+                        "{key}{}",
+                        self.render_value(&member.value, depth + 1, column + key.len())
                     )
                 })
                 .collect();
@@ -452,7 +452,7 @@ impl<'a> Printer<'a> {
         let lines: String = object
             .iter()
             .map(|(key, member)| {
-                let prefix = format!("{pad}{}: ", render_key(key));
+                let prefix = format!("{pad}{} {ENTRY_SIGN} ", render_key(key));
                 let value = self.render_value(&member.value, depth + 1, prefix.len());
                 let body = format!("{prefix}{value}");
                 with_comments(comments.of(member.key_provenance), &pad, &body) + "\n"
@@ -495,7 +495,7 @@ impl MapValue for Surfacer {
 }
 
 /// The literal a quantity-like value is written as: a quantity, or a bare
-/// number for a measure written without a unit, such as `cpu: 2`.
+/// number for a measure written without a unit, such as `cpu = 2`.
 fn literal_kind(text: &str) -> ValueKind {
     if let Ok(quantity) = text.parse::<Quantity>() {
         return ValueKind::Quantity(quantity);
@@ -687,31 +687,31 @@ mod tests {
 
     #[test]
     fn test_print_restores_dotted_block_heads() {
-        let src = "route.\"/users\" { handler: \"users\" }\nresource.aws.web { size: 1 }\nresource.aws.db {}\n";
-        let expected = "route.\"/users\" {\n    handler: \"users\"\n}\n\nresource.aws.web {\n    size: 1\n}\nresource.aws.db {}\n";
+        let src = "route.\"/users\" { handler = \"users\" }\nresource.aws.web { size = 1 }\nresource.aws.db {}\n";
+        let expected = "route.\"/users\" {\n    handler = \"users\"\n}\n\nresource.aws.web {\n    size = 1\n}\nresource.aws.db {}\n";
         assert_eq!(reprint(src), expected);
     }
 
     #[test]
     fn test_print_keeps_every_string_quoted() {
-        let text = "a: \"30s\"\nb: 30s\nc: \"true\"\nd: \"users\"\ne: \"two words\"\n";
+        let text = "a = \"30s\"\nb = 30s\nc = \"true\"\nd = \"users\"\ne = \"two words\"\n";
         assert_eq!(reprint(text), text);
     }
 
     #[test]
     fn test_print_chooses_string_forms() {
         let printed =
-            reprint("a: \"C:\\\\x\"\nb: \"line one\\nline two\"\nc: \"say \\\"hi\\\" \\${x}\"");
-        let expected = "a: r\"C:\\x\"\nb: \"\"\"\n    line one\n    line two\n    \"\"\"\nc: \"say \\\"hi\\\" \\${x}\"\n";
+            reprint("a = \"C:\\\\x\"\nb = \"line one\\nline two\"\nc = \"say \\\"hi\\\" \\${x}\"");
+        let expected = "a = r\"C:\\x\"\nb = \"\"\"\n    line one\n    line two\n    \"\"\"\nc = \"say \\\"hi\\\" \\${x}\"\n";
         assert_eq!(printed, expected);
     }
 
     #[test]
     fn test_print_wraps_long_lists() {
         let items: Vec<String> = (0..30).map(|i| format!("\"item{i}\"")).collect();
-        let printed = reprint(&format!("xs: [{}]", items.join(", ")));
+        let printed = reprint(&format!("xs = [{}]", items.join(", ")));
         assert!(
-            printed.starts_with("xs: [\n    \"item0\"\n    \"item1\"\n"),
+            printed.starts_with("xs = [\n    \"item0\"\n    \"item1\"\n"),
             "{printed}"
         );
         assert!(printed.ends_with("  \"item29\"\n]\n"), "{printed}");
@@ -720,15 +720,15 @@ mod tests {
     #[test]
     fn test_print_round_trips_every_construct() {
         let cases = [
-            "a: 1, b: -2.50, c: 6.02e23, d: 123456789012345678901234567890",
-            "q: [500m, 1Gi, 25%, 30s, 512MiB], t: \"12:30:00.500\"",
-            "n: null, f: [true, false]",
-            "h: ${PORT}, r: ${root.server.port}, s: \"http://${HOST}:${root.port}/v1\"",
-            "text: \"\"\"\n  a\n\n    b\n  ends with quote \"\n  \"\"\"",
-            "odd: \"\\r\\u{1}\\ttab\", key: { \"with space\": [{ x: 1 }, []] }",
-            "\"true\": 1, \"\": 2, \"a b\": { c: {} }, x-y { z: 1 }",
-            "group.\"a b\" { c: 1 }",
-            "server.api { route.\"/a\" { x: 1 }, route.\"/b\" {} }",
+            "a = 1, b = -2.50, c = 6.02e23, d = 123456789012345678901234567890",
+            "q = [500m, 1Gi, 25%, 30s, 512MiB], t = \"12:30:00.500\"",
+            "n = null, f = [true, false]",
+            "h = ${PORT}, r = ${root.server.port}, s = \"http://${HOST}:${root.port}/v1\"",
+            "text = \"\"\"\n  a\n\n    b\n  ends with quote \"\n  \"\"\"",
+            "odd = \"\\r\\u{1}\\ttab\", key = { \"with space\" = [{ x = 1 }, []] }",
+            "\"true\" = 1, \"\" = 2, \"a b\" = { c = {} }, x-y { z = 1 }",
+            "group.\"a b\" { c = 1 }",
+            "server.api { route.\"/a\" { x = 1 }, route.\"/b\" {} }",
         ];
         for src in cases {
             assert_round_trips(src);
@@ -742,9 +742,9 @@ mod tests {
 
 type Port = Int where 1 <= it && it <= 65535
 
-name: \"api\"
+name = \"api\"
 port: Port = 8080
-limits: { rps: Int } = { rps: 10 }
+limits: { rps: Int } = { rps = 10 }
 
 server {
     workers: Int = 8 where it >= 1

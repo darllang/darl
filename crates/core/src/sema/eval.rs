@@ -945,7 +945,7 @@ mod tests {
         let schema_text = format!("x: Any where {src}");
         let schema_id = sources.add(Source::new("s", Format::Darl, &*schema_text));
         let schema = parse_schema(schema_id, &schema_text).unwrap();
-        let data_text = format!("x: {it}\nflag: true\nlimits {{ max: 10 }}\nnodes: ${{NODES}}");
+        let data_text = format!("x = {it}\nflag = true\nlimits {{ max = 10 }}\nnodes = ${{NODES}}");
         let data_id = sources.add(Source::new("d", Format::Darl, &*data_text));
         let document = crate::syntax::parse(data_id, &data_text).unwrap();
         let root = document.into_value();
@@ -1134,7 +1134,7 @@ mod tests {
 
     #[test]
     fn test_every_item_reads_into_each_skips_missing_keys_and_flattens() {
-        let items = "[{ port: 1 }, { name: \"a\" }, { port: 3 }]";
+        let items = "[{ port = 1 }, { name = \"a\" }, { port = 3 }]";
         for holds in [
             "all(p in it[*].port: p > 0)",
             "len(it[*].port) == 2",
@@ -1142,7 +1142,7 @@ mod tests {
         ] {
             assert_eq!(eval(holds, items), Ok(Truth::Known(true)), "{holds}");
         }
-        let nested = "[{ ports: [1, 2] }, { ports: [3] }]";
+        let nested = "[{ ports = [1, 2] }, { ports = [3] }]";
         assert_eq!(
             eval("sum(it[*].ports[*]) == 6", nested),
             Ok(Truth::Known(true))

@@ -57,7 +57,7 @@ fn test_query_assumes_the_other_clauses_on_a_hole() {
          (assert (>= |MAX| 1))\n\
          (assert (not (<= 6 |MAX|)))\n",
     );
-    assert_eq!(queries(schema, "replicas: 6\n"), [Ok(own), Ok(replicas)]);
+    assert_eq!(queries(schema, "replicas = 6\n"), [Ok(own), Ok(replicas)]);
 }
 
 #[test]
@@ -68,7 +68,7 @@ timeout: Duration where it <= 2m
 mode: Mode where it != \"safe\" || limit > 100
 limit: Int
 ";
-    let config = "timeout: ${T}\nmode: ${MODE}\nlimit: 5\n";
+    let config = "timeout = ${T}\nmode = ${MODE}\nlimit = 5\n";
     let timeout = script(
         "(declare-const |T| Int)\n\
          (assert (>= |T| 0))\n\
@@ -94,7 +94,7 @@ fn test_query_keeps_truncating_division_and_exact_decimals() {
          (assert (not (< |R| 0.75)))\n",
     );
     assert_eq!(
-        queries(schema, "step: ${S}\nratio: ${R}\n"),
+        queries(schema, "step = ${S}\nratio = ${R}\n"),
         [Ok(step), Ok(ratio)]
     );
 }
@@ -107,11 +107,13 @@ workers: Int where it % gpus == 0
 url: String where len(it) > 3
 when: Date where it != \"2026-01-01\"
 ";
-    let reasons: Vec<String> =
-        queries(schema, "workers: 16\nurl: \"http://${HOST}\"\nwhen: ${D}\n")
-            .into_iter()
-            .map(|query| query.expect_err("refused"))
-            .collect();
+    let reasons: Vec<String> = queries(
+        schema,
+        "workers = 16\nurl = \"http://${HOST}\"\nwhen = ${D}\n",
+    )
+    .into_iter()
+    .map(|query| query.expect_err("refused"))
+    .collect();
     assert_eq!(
         reasons,
         [
@@ -132,7 +134,7 @@ timeout: Duration where it <= 2m
 mode: Mode where it != \"safe\" || limit > 100
 limit: Int
 ";
-    let config = "replicas: 6\ntimeout: ${T}\nmode: ${MODE}\nlimit: 5\n";
+    let config = "replicas = 6\ntimeout = ${T}\nmode = ${MODE}\nlimit = 5\n";
     let mut sources = SourceMap::new();
     let id = sources.add(Source::new("r", Format::Darl, ""));
     let read_back =

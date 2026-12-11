@@ -21,7 +21,7 @@ test_that("darl_load_file follows the schema line", {
   dir <- withr::local_tempdir()
   writeLines(schema, file.path(dir, "app.schema.darl"), sep = "")
   path <- file.path(dir, "app.darl")
-  writeLines("#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n", path,
+  writeLines("#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n", path,
              sep = "")
   expect_identical(darl_load_file(path), list(port = 443L, mode = "fast"))
 })

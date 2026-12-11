@@ -38,7 +38,7 @@ void main() {
     File('${dir.path}/app.schema.darl').writeAsStringSync(schema);
     final path = '${dir.path}/app.darl';
     File(path).writeAsStringSync(
-      '#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n',
+      '#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n',
     );
     expect(darl.loadFile(path), {'port': 443, 'mode': 'fast'});
   });

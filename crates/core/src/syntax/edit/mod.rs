@@ -5,7 +5,7 @@
 //! Each edit parses the document, finds the text a path names from the
 //! spans the parser records, and splices a new value in as Darl text: the
 //! value as the program would write it, such as `true`, `"C-S-s"`, or
-//! `{ command: save, keys: "C-S-s" }`. The result is parsed again, so an
+//! `{ command = save, keys = "C-S-s" }`. The result is parsed again, so an
 //! edit never leaves a document that does not read.
 //!
 //! # Architecture

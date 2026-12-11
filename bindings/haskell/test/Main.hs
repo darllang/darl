@@ -37,7 +37,7 @@ main = hspec $ describe "Darl" $ do
     withSystemTempDirectory "darl" $ \dir -> do
       writeFile (dir </> "app.schema.darl") (Text.unpack schemaText)
       let path = dir </> "app.darl"
-      writeFile path "#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n"
+      writeFile path "#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n"
       config <- loadFile defaultOptions path
       config `shouldBe` Right (object ["port" .= (443 :: Int), "mode" .= ("fast" :: Text)])
 

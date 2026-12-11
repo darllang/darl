@@ -206,7 +206,7 @@ fn test_check_reports_every_error_in_one_run() {
 // ========================================================================
 
 const K8S_SCHEMA: &str = r#"
-type Gpus = Quantity units { "": 1 }
+type Gpus = Quantity units { "" = 1 }
 
 resources {
   requests { cpu: K8sCpu, memory: K8sMemory }

@@ -39,7 +39,7 @@ pub(super) enum Step {
 /// What surrounds the cursor.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Context {
-    /// The keys the cursor's line writes, as `a.b: 1` writes `a` and `b`;
+    /// The keys the cursor's line writes, as `a.b = 1` writes `a` and `b`;
     /// empty when the line writes no key yet.
     pub(super) key: Vec<Step>,
     /// The cursor is after the line's key and its separator, where its

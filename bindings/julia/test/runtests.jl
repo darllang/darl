@@ -27,7 +27,7 @@ const SCHEMA = "port: Int where 1 <= it <= 65535\nmode: enum { fast, safe } = sa
         mktempdir() do dir
             write(joinpath(dir, "app.schema.darl"), SCHEMA)
             path = joinpath(dir, "app.darl")
-            write(path, "#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n")
+            write(path, "#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n")
             @test Darl.load_file(path) == Dict("port" => 443, "mode" => "fast")
         end
     end

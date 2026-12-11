@@ -47,7 +47,7 @@ class DarlTest {
   void loadFileFollowsTheSchemaLine(@TempDir Path dir) throws IOException {
     Files.writeString(dir.resolve("app.schema.darl"), SCHEMA);
     Path path = dir.resolve("app.darl");
-    Files.writeString(path, "#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n");
+    Files.writeString(path, "#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n");
     assertEquals(Map.of("port", 443, "mode", "fast"), Darl.loadFile(path, DarlOptions.create()));
   }
 

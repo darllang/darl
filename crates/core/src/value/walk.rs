@@ -87,7 +87,7 @@ mod tests {
     use super::super::tree::Member;
     use super::*;
 
-    /// `{ server: { ports: [80, 443] }, name: "api" }`
+    /// `{ server = { ports = [80, 443] }, name = "api" }`
     fn config() -> Value {
         let mut sources = SourceMap::new();
         let id = sources.add(Source::new("c", Format::Json, ""));

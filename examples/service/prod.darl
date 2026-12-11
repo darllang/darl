@@ -4,12 +4,12 @@
 # port is whatever `server.port` ends up as.
 
 server {
-    url: "https://${PUBLIC_HOST}:${root.server.port}"
+    url = "https://${PUBLIC_HOST}:${root.server.port}"
 }
 
 database {
-    host: "db.internal"
-    pool: 50
+    host = "db.internal"
+    pool = 50
 }
 
-replicas: 6
+replicas = 6

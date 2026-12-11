@@ -7,8 +7,8 @@ use crate::schema::{
 use crate::value::Span;
 
 use super::{
-    ANNOTATION_SIGN, INDENT, PrintOptions, Printer, comment_lines, end_lines, print_expr,
-    quote_string, render_key, with_comments,
+    ANNOTATION_SIGN, ENTRY_SIGN, INDENT, PrintOptions, Printer, comment_lines, end_lines,
+    print_expr, quote_string, render_key, with_comments,
 };
 
 // ========================================================================
@@ -238,7 +238,7 @@ pub(super) fn print_type(printer: &Printer<'_>, ty: &TypeExpr, depth: usize) -> 
             let units: Vec<String> = measure
                 .units
                 .iter()
-                .map(|(unit, factor)| format!("{}: {factor}", render_key(unit)))
+                .map(|(unit, factor)| format!("{} {ENTRY_SIGN} {factor}", render_key(unit)))
                 .collect();
             format!("Quantity units {{ {} }}", units.join(", "))
         }
@@ -298,7 +298,7 @@ mod tests {
     const EVERY_CONSTRUCT: &str = r#"
 import "./net.schema.darl"
 type Port = Int where 1 <= it <= 65535
-type Cpu = Quantity units { "": 1, m: 0.001 }
+type Cpu = Quantity units { "" = 1, m = 0.001 }
 type Mode = enum { fast, safe, "1080p", "true" }
 def even(n) = n % 2 == 0
 def fits(part, whole) = part > 0 && even(whole) && whole % part == 0
@@ -352,7 +352,7 @@ routes: [{
     #[test]
     fn test_print_schema_writes_no_type_where_none_was_written() {
         let text =
-            "retries = 3 where it >= 0\nlimits = { rps: 10 }  # per second\nport: Int = 8080\n";
+            "retries = 3 where it >= 0\nlimits = { rps = 10 }  # per second\nport: Int = 8080\n";
         let mut sources = SourceMap::new();
         let id = sources.add(Source::new("s", Format::Darl, text));
         let file = parse_schema_file(id, text).unwrap();

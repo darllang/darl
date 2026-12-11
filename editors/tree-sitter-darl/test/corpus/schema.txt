@@ -89,7 +89,7 @@ Definitions, quantifiers, and every
 
 def even(n) = n % 2 == 0
 routes: [Route] where all(r in it[*].timeout: r <= 30s)
-cpu: Quantity units { "": 1, m: 0.001 }
+cpu: Quantity units { "" = 1, m = 0.001 }
 
 ---
 

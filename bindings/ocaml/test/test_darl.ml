@@ -57,7 +57,7 @@ let load_file_follows_the_schema_line () =
   with_temp_dir (fun dir ->
       write (Filename.concat dir "app.schema.darl") schema;
       let path = Filename.concat dir "app.darl" in
-      write path "#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n";
+      write path "#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n";
       Darl.load_file path |> expect_ok
       |> expect_json (`Assoc [ ("port", `Int 443); ("mode", `String "fast") ]))
 

@@ -22,7 +22,7 @@ suite "darl":
     let dir = createTempDir("darl", "")
     defer: removeDir(dir)
     writeFile(dir / "app.schema.darl", schema)
-    writeFile(dir / "app.darl", "#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n")
+    writeFile(dir / "app.darl", "#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n")
     check loadFile(dir / "app.darl") == %*{"port": 443, "mode": "fast"}
 
   test "bindings keep their types":

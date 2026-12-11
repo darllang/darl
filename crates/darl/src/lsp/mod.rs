@@ -517,7 +517,7 @@ mod tests {
         fs::write(dir.join("app.schema.darl"), SCHEMA).unwrap();
         let (mut client, server) = start();
         let config = Url::from_file_path(dir.join("app.darl")).unwrap();
-        let text = "#:schema ./app.schema.darl\n\nmode: fast\nprot: 1\n";
+        let text = "#:schema ./app.schema.darl\n\nmode = fast\nprot = 1\n";
         client.notify(
             DidOpenTextDocument::METHOD,
             json!({ "textDocument": { "uri": config, "languageId": "darl", "version": 1, "text": text } }),
@@ -585,7 +585,7 @@ mod tests {
         fs::write(dir.join("app.schema.darl"), SCHEMA).unwrap();
         let (mut client, server) = start();
         let uri = Url::from_file_path(dir.join("app.darl")).unwrap();
-        let text = "#:schema ./app.schema.darl\n\nmode:   fast\nport: 0\n";
+        let text = "#:schema ./app.schema.darl\n\nmode =   fast\nport = 0\n";
         client.notify(
             DidOpenTextDocument::METHOD,
             json!({ "textDocument": { "uri": uri, "languageId": "darl", "version": 1, "text": text } }),
@@ -612,7 +612,7 @@ mod tests {
             json!({ "textDocument": { "uri": uri }, "options": { "tabSize": 4, "insertSpaces": true } }),
         );
         let new_text = edits[0]["newText"].as_str().unwrap();
-        assert!(new_text.contains("mode: fast\n"), "{new_text}");
+        assert!(new_text.contains("mode = fast\n"), "{new_text}");
 
         stop(client, server);
         fs::remove_dir_all(&dir).unwrap();

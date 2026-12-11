@@ -539,7 +539,17 @@
     "type": "entry",
     "named": true,
     "fields": {
-      "default": {
+      "key": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "key_path",
+            "named": true
+          }
+        ]
+      },
+      "type": {
         "multiple": false,
         "required": false,
         "types": [
@@ -633,16 +643,6 @@
           },
           {
             "type": "union_type",
-            "named": true
-          }
-        ]
-      },
-      "key": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "key_path",
             "named": true
           }
         ]

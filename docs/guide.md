@@ -47,9 +47,9 @@ Save this as `server.darl`. The `#:schema` line names the schema, so you do not 
 #:darl 0.0
 #:schema ./server.schema.darl
 
-host: "10.0.0.1"
-timeout: 30s
-mode: fast
+host = "10.0.0.1"
+timeout = 30s
+mode = fast
 ```
 
 Strings are always quoted. Quantities such as `30s` and `512MiB` are written bare, and so are names from a fixed set, such as `fast`.
@@ -125,7 +125,7 @@ $ darl export server.json prod.yaml --schema server.schema.darl --set mode=fast
 
 ## Decide deferred constraints
 
-A constraint that reads a hole with no value yet is deferred, and `--contracts contracts.json` writes each one with its residual: the constraint with every known value written in, and each hole it waits for as a variable with its kind and the constraints its type adds. With `tensor: 4` and `world_size: 8`, the clause `it == tensor * 2 && it <= gpus` leaves `8 <= v1`, where `v1` is the hole `GPUS`, an `Int`. A residual reads nothing but its variables and literals, so a tool can decide it without the configuration or the schema.
+A constraint that reads a hole with no value yet is deferred, and `--contracts contracts.json` writes each one with its residual: the constraint with every known value written in, and each hole it waits for as a variable with its kind and the constraints its type adds. With `tensor = 4` and `world_size = 8`, the clause `it == tensor * 2 && it <= gpus` leaves `8 <= v1`, where `v1` is the hole `GPUS`, an `Int`. A residual reads nothing but its variables and literals, so a tool can decide it without the configuration or the schema.
 
 A residual that only compares each hole with literals, such as `8 <= v1` or `1 <= v1 <= 64`, is decided by its ranges with no other tool: it is proved when every value the hole's type allows meets it, and otherwise the deferral notice shows a value that fails, such as `fails when GPUS = 7`. A residual of another form, such as `8 % v1 == 0`, stays deferred.
 

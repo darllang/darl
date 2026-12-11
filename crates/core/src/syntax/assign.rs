@@ -9,7 +9,7 @@ use crate::value::{
     Format, Member, Path, PathSegment, Source, SourceMap, Value, ValueKind, is_bare_key,
 };
 
-use super::{parse, quote_string};
+use super::{ENTRY_SIGN, parse, quote_string};
 
 // ========================================================================
 // Constants
@@ -42,7 +42,7 @@ pub enum AssignError {
 // ========================================================================
 
 /// One object per `PATH=VALUE` assignment, nesting the value under the
-/// path, such as `{ server { port: 80 } }` for `server.port=80`. `origin`
+/// path, such as `{ server { port = 80 } }` for `server.port=80`. `origin`
 /// names where the assignments were given, such as `--set`, in messages
 /// and source names. A path given twice is an error; the inner error is a
 /// value that does not parse.
@@ -111,10 +111,13 @@ fn parse_assignment(
             .map(|document| document.into_value())
             .map_err(|error| error.to_diagnostic(id))
     };
-    let leaf = parse_line(format!("{key}: {value}"))
+    let leaf = parse_line(format!("{key} {ENTRY_SIGN} {value}"))
         .ok()
         .filter(|value| has_one_member(value) && !is_bare_word(value))
-        .map_or_else(|| parse_line(format!("{key}: {}", quote_string(value))), Ok)?;
+        .map_or_else(
+            || parse_line(format!("{key} {ENTRY_SIGN} {}", quote_string(value))),
+            Ok,
+        )?;
     Ok(outer.iter().rev().fold(leaf, |inner, key| {
         let provenance = inner.provenance;
         let object = [((*key).to_owned(), Member::new(provenance, inner))]
@@ -135,7 +138,7 @@ fn is_bare_word(value: &Value) -> bool {
 }
 
 /// Whether a parsed assignment sets a single key, so a value such as
-/// `8, b: 1` cannot set a second one.
+/// `8, b = 1` cannot set a second one.
 fn has_one_member(value: &Value) -> bool {
     matches!(&value.kind, ValueKind::Object(object) if object.iter().count() == 1)
 }

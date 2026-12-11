@@ -1,1 +1,1 @@
-limits: { inner { a: 1 } }
+limits = { inner { a = 1 } }

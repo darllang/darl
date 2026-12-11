@@ -248,7 +248,7 @@ test "loadFile follows the schema line" {
     defer dir.cleanup();
     const io = testing.io;
     try dir.dir.writeFile(io, .{ .sub_path = "app.schema.darl", .data = test_schema });
-    try dir.dir.writeFile(io, .{ .sub_path = "app.darl", .data = "#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n" });
+    try dir.dir.writeFile(io, .{ .sub_path = "app.darl", .data = "#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n" });
     const path = try dir.dir.realPathFileAlloc(io, "app.darl", testing.allocator);
     defer testing.allocator.free(path);
 

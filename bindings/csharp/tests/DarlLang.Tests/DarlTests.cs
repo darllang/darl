@@ -43,7 +43,7 @@ public sealed class DarlTests
         {
             File.WriteAllText(Path.Combine(dir.FullName, "app.schema.darl"), Schema);
             var path = Path.Combine(dir.FullName, "app.darl");
-            File.WriteAllText(path, "#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n");
+            File.WriteAllText(path, "#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n");
             Assert.Equal(new Config(443, "fast"), Darl.LoadFile<Config>(path));
         }
         finally

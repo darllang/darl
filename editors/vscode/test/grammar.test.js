@@ -87,15 +87,15 @@ test("a data file's directive, strings, holes, and literals", async () => {
     [
       "#:schema ./app.schema.darl",
       "# a comment",
-      'host: "db-${ENV}\\n"   # trailing',
-      "floor: -inf",
-      'pattern: r"^\\d+$"',
-      'version: "1.4.0"',
-      '"quoted key": true',
-      "script: \"\"\"",
+      'host = "db-${ENV}\\n"   # trailing',
+      "floor = -inf",
+      'pattern = r"^\\d+$"',
+      'version = "1.4.0"',
+      '"quoted key" = true',
+      "script = \"\"\"",
       "  echo ${PORT}",
       "  \"\"\"",
-      "after: 1_000",
+      "after = 1_000",
     ].join("\n"),
   );
   assert.equal(scopeOf(tokens, "#:schema"), "keyword.control.directive.darl");

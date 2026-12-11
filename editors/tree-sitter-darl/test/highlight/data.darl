@@ -1,12 +1,12 @@
 #:schema ./app.schema.darl
 # <- keyword.directive
 #        ^ string.special.path
-host: "db-${ENV}"
-#     ^ string
-#           ^ variable
-timeout: 30s
-#        ^ number
-floor: -inf
-#      ^ constant.builtin
-bucket: @Ref "logs"
-#       ^ attribute
+host = "db-${ENV}"
+#      ^ string
+#            ^ variable
+timeout = 30s
+#         ^ number
+floor = -inf
+#       ^ constant.builtin
+bucket = @Ref "logs"
+#        ^ attribute

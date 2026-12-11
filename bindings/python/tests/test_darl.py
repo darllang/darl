@@ -28,7 +28,7 @@ class LoadTest(unittest.TestCase):
             root = Path(directory)
             (root / "app.schema.darl").write_text(SCHEMA)
             path = root / "app.darl"
-            path.write_text("#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n")
+            path.write_text("#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n")
             self.assertEqual(darl.load(path), {"port": 443, "mode": "fast"})
 
     def test_bindings_keep_their_types(self) -> None:

@@ -233,7 +233,7 @@ unittest
         rmdirRecurse(dir);
     write(buildPath(dir, "app.schema.darl"), testSchema);
     auto path = buildPath(dir, "app.darl");
-    write(path, "#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n");
+    write(path, "#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n");
     assert(loadFile(path) == parseJSON(`{"port": 443, "mode": "fast"}`));
 }
 

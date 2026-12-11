@@ -3,7 +3,7 @@
 use crate::value::{Format, Path, PathSegment, Source, SourceMap, Span, Value, is_bare_key};
 
 use super::super::error::SyntaxError;
-use super::super::parser::parse;
+use super::super::parser::{ENTRY_SIGN, parse};
 use super::super::print::quote_string;
 use super::error::EditError;
 use super::locate::{Container, Found, Kind, locate};
@@ -34,14 +34,14 @@ pub fn set(text: &str, path: &Path, fragment: &str) -> Result<String, EditError>
             let value = indented(fragment, indent);
             let block = located
                 .key_end
-                .is_some_and(|end| !text[end..located.value.start].contains(':'));
+                .is_some_and(|end| !text[end..located.value.start].contains(ENTRY_SIGN));
             match (block, fragment.trim_start().starts_with('{')) {
                 (true, false) => {
                     let key_end = located.key_end.expect("a block has a key");
                     replace(
                         text,
                         Span::new(key_end, located.value.end),
-                        &format!(": {value}"),
+                        &format!(" {ENTRY_SIGN} {value}"),
                     )
                 }
                 _ => replace(text, located.value, &value),
@@ -112,7 +112,7 @@ fn parse_text(text: &str) -> Result<Value, SyntaxError> {
 
 /// Refuses `fragment` unless it is one Darl value on its own.
 fn check_fragment(fragment: &str) -> Result<(), EditError> {
-    parse_text(&format!("value: {}\n", fragment.trim()))
+    parse_text(&format!("value {ENTRY_SIGN} {}\n", fragment.trim()))
         .map(|_| ())
         .map_err(|error| EditError::Fragment {
             error,
@@ -160,7 +160,7 @@ fn add_entry(text: &str, container: Container, key: &str, fragment: &str) -> Str
         let value = indented(fragment, indent);
         match block {
             true => format!("{key} {value}"),
-            false => format!("{key}: {value}"),
+            false => format!("{key} {ENTRY_SIGN} {value}"),
         }
     };
     let span = container.span;

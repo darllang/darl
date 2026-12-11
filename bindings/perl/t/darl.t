@@ -35,7 +35,7 @@ subtest 'load_file follows the schema line' => sub {
     my $dir = tempdir(CLEANUP => 1);
     write_file(File::Spec->catfile($dir, 'app.schema.darl'), $schema);
     my $path = File::Spec->catfile($dir, 'app.darl');
-    write_file($path, "#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n");
+    write_file($path, "#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n");
     is_deeply load_file($path), { port => 443, mode => 'fast' };
 };
 

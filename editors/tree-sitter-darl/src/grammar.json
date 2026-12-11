@@ -602,7 +602,7 @@
                   },
                   {
                     "type": "FIELD",
-                    "name": "value",
+                    "name": "type",
                     "content": {
                       "type": "SYMBOL",
                       "name": "_expression"
@@ -632,7 +632,7 @@
                           },
                           {
                             "type": "FIELD",
-                            "name": "default",
+                            "name": "value",
                             "content": {
                               "type": "SYMBOL",
                               "name": "_expression"
@@ -656,7 +656,7 @@
                   },
                   {
                     "type": "FIELD",
-                    "name": "default",
+                    "name": "value",
                     "content": {
                       "type": "SYMBOL",
                       "name": "_expression"
@@ -1529,7 +1529,7 @@
                   },
                   {
                     "type": "STRING",
-                    "value": ":"
+                    "value": "="
                   },
                   {
                     "type": "SYMBOL",

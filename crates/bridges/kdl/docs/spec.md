@@ -8,8 +8,8 @@ KDL nodes carry a name, positional arguments, properties, and children, which ha
 
 | ID  | Source construct                          | Darl result              | Kind     |
 |-----|-------------------------------------------|--------------------------|----------|
-| K1  | node: one argument only                   | entry `name: value`      | guided   |
-| K2  | node: two or more arguments only          | entry `name: [values]`   | guided   |
+| K1  | node: one argument only                   | entry `name = value`     | guided   |
+| K2  | node: two or more arguments only          | entry `name = [values]`  | guided   |
 | K3  | node: properties or children, no args     | block `name { ... }`     | exact    |
 | K4  | node: string args, plus props or children | labelled block           | exact    |
 | K5  | node: nothing but its name                | empty Object             | guided   |
@@ -35,7 +35,7 @@ A rule whose result is `nothing` leaves no value of its own, so its cases only n
 ## Notes
 
 - **Guided shapes (K1, K2, K5, K7):** with a schema, the field type decides. A list field turns a single argument (K1) or any other single node, such as a block, into a one-element list and an empty node (K5) into an empty list, a Bool field reads an empty node as `true`, and repeated unlabelled nodes (K7) become a list where the field is one; at any other field they are `DRL1607`. Without a schema, the shape follows what is written, and a repeated unlabelled name is an error rather than a guess.
-- **General form (K6):** `name { "@args": [arguments], <properties>, <children> }`. A real property or child named `@args` makes the node an error. K4 needs every argument to be a string; a node with other arguments uses the general form.
+- **General form (K6):** `name { "@args" = [arguments], <properties>, <children> }`. A real property or child named `@args` makes the node an error. K4 needs every argument to be a string; a node with other arguments uses the general form.
 - **Versions (K19):** a document that is not valid KDL 2.0 but is valid KDL 1.x, such as one writing `true` rather than `#true`, is read with the 1.x syntax; every other rule applies to it as to a 2.0 document.
 - **Annotations (K15, K16, K21):** K15 covers `date`, `time`, `date-time`, `ipv4`, and `ipv6`; a value its annotation cannot read is `DRL1615`. K16 covers the other type annotations KDL 2.0 reserves, such as `(u8)` and `(uuid)`, which describe a type, as a schema does, so the value is kept and the annotation dropped; it also covers an annotation whose name is not an identifier. Under K21 any other annotation marks the value for its reader, so `(Ref)"MyBucket"` is `@Ref "MyBucket"`; on a node, as in `(Ref)owner "Admin"`, it marks the node's value.
 

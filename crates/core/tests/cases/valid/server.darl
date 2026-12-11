@@ -1,19 +1,19 @@
 #:schema ./server.schema.darl
 
-name: "api-gateway"
-version: "1.4.0"               # a string; a schema reads it as SemVer
+name = "api-gateway"
+version = "1.4.0"               # a string; a schema reads it as SemVer
 
 server.api {
-  host: "0.0.0.0"              # a string; a schema reads it as IPv4
-  port: 8080
-  tls: true
-  cert: "/etc/ssl/api.pem"
-  timeout: 30s                 # a quantity
+  host = "0.0.0.0"              # a string; a schema reads it as IPv4
+  port = 8080
+  tls = true
+  cert = "/etc/ssl/api.pem"
+  timeout = 30s                 # a quantity
 
   route."/users" {
-    handler: "users"             # identifier, same as "users"
-    methods: ["GET", "POST"]
-    limits: { rps: 100, burst: 20 }
+    handler = "users"             # identifier, same as "users"
+    methods = ["GET", "POST"]
+    limits = { rps = 100, burst = 20 }
   }
-  route."/health" { handler: "ok" }
+  route."/health" { handler = "ok" }
 }

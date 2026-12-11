@@ -26,7 +26,7 @@ class TestDarl < Minitest::Test
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, "app.schema.darl"), SCHEMA)
       path = File.join(dir, "app.darl")
-      File.write(path, "#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n")
+      File.write(path, "#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n")
       assert_equal({ "port" => 443, "mode" => "fast" }, Darl.load_file(path))
     end
   end

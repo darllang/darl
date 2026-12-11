@@ -284,8 +284,8 @@ mod tests {
         let schema = "routes: [{ path: String }]\none: [{ path: String }]\n\
                       tags: [String]\nnone: [Int]\ngrid: [[Int]]\n";
         let value = darl(
-            "routes: [{ path: \"/a\" }, { path: \"/b\" }]\none: [{ path: \"/c\" }]\n\
-             tags: [\"web\"]\nnone: []\ngrid: [[1, 2], [3], []]\n",
+            "routes = [{ path = \"/a\" }, { path = \"/b\" }]\none = [{ path = \"/c\" }]\n\
+             tags = [\"web\"]\nnone = []\ngrid = [[1, 2], [3], []]\n",
         );
         let written = write_kdl(&value).unwrap();
         assert!(
@@ -297,17 +297,17 @@ mod tests {
     #[test]
     fn test_write_kdl_refuses_what_kdl_reads_differently() {
         let key = |key: &str| PathSegment::Key(key.to_owned());
-        assert_eq!(refusal(&darl("a: [[{ b: 1 }]]\n")).1, NESTED_LIST);
+        assert_eq!(refusal(&darl("a = [[{ b = 1 }]]\n")).1, NESTED_LIST);
         assert_eq!(
-            refusal(&darl("a: @Tag [{ b: 1 }]\n")).1,
+            refusal(&darl("a = @Tag [{ b = 1 }]\n")).1,
             REPEATED_ANNOTATION
         );
-        let typed = refusal(&darl("a: @date \"x\"\n"));
+        let typed = refusal(&darl("a = @date \"x\"\n"));
         assert_eq!(typed.0, [key("a")]);
-        let big = refusal(&darl("a: [1, 1e400]\n"));
+        let big = refusal(&darl("a = [1, 1e400]\n"));
         assert_eq!(big.0, [key("a"), PathSegment::Index(1)]);
-        let huge = "a: 1".to_owned() + &"0".repeat(40) + "\n";
+        let huge = "a = 1".to_owned() + &"0".repeat(40) + "\n";
         assert_eq!(refusal(&darl(&huge)).0, [key("a")]);
-        assert!(write_kdl(&darl("a: 170141183460469231731687303715884105727\n")).is_ok());
+        assert!(write_kdl(&darl("a = 170141183460469231731687303715884105727\n")).is_ok());
     }
 }

@@ -145,8 +145,8 @@ module.exports = grammar({
 
     key_path: $ => seq($._key, repeat(seq('.', $._key))),
 
-    // `key: value`, a field `key: Type @env("X") = default where expr`, or
-    // a field whose type is inferred, `key = default`.
+    // `key = value`, a field `key: Type @env("X") = value where expr`, or
+    // a typed entry `key: Type = value`: `:` starts a type, `=` a value.
     // A `where` after a value always starts its clause, so `where` is a
     // key only at the start of a document or after a block or comma.
     entry: $ => prec.right(seq(
@@ -154,11 +154,11 @@ module.exports = grammar({
       choice(
         seq(
           ':',
-          field('value', $._expression),
+          field('type', $._expression),
           optional($.env_annotation),
-          optional(seq('=', field('default', $._expression))),
+          optional(seq('=', field('value', $._expression))),
         ),
-        seq('=', field('default', $._expression)),
+        seq('=', field('value', $._expression)),
       ),
       optional($.where_clause),
     )),
@@ -280,7 +280,7 @@ module.exports = grammar({
       optional(seq('units', $.units)),
     )),
 
-    units: $ => seq('{', commaOptional(seq(choice($.identifier, $.string), ':', $.number)), '}'),
+    units: $ => seq('{', commaOptional(seq(choice($.identifier, $.string), '=', $.number)), '}'),
 
     parenthesized: $ => seq('(', $._expression, ')'),
 

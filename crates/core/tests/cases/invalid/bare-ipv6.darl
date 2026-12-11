@@ -1,1 +1,1 @@
-host: fe80::1
+host = fe80::1

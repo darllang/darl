@@ -287,19 +287,19 @@ mod tests {
 
     #[test]
     fn test_lint_value_warns_of_numbers_other_readers_change() {
-        assert_eq!(warning_codes("a: 9223372036854775808\n"), [UNSAFE_INTEGER]);
-        assert_eq!(warning_codes("a: -9223372036854775808\n"), []);
+        assert_eq!(warning_codes("a = 9223372036854775808\n"), [UNSAFE_INTEGER]);
+        assert_eq!(warning_codes("a = -9223372036854775808\n"), []);
         assert_eq!(
-            warning_codes("a: 9007199254740993\n"),
+            warning_codes("a = 9007199254740993\n"),
             [],
             "Darl is not read as doubles"
         );
         assert_eq!(
-            warning_codes("a: 0.1000000000000000055\n"),
+            warning_codes("a = 0.1000000000000000055\n"),
             [ROUNDED_DECIMAL]
         );
         assert_eq!(
-            warning_codes("a: 1e400\nb: 0.10\nc: 1e300\n"),
+            warning_codes("a = 1e400\nb = 0.10\nc = 1e300\n"),
             [ROUNDED_DECIMAL]
         );
     }

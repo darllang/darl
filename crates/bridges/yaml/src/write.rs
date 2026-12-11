@@ -252,7 +252,7 @@ mod tests {
     fn test_write_yaml_refuses_tags_a_reader_would_read_differently() {
         let mut sources = SourceMap::new();
         let id = sources.add(Source::new("in.darl", Format::Darl, ""));
-        let number = parse(id, "a: [@Port 80]\n").unwrap().into_value();
+        let number = parse(id, "a = [@Port 80]\n").unwrap().into_value();
         let refused = write_yaml(&number).expect_err("`!Port 80` reads as a string");
         assert_eq!(
             refused.path,

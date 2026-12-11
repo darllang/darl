@@ -35,6 +35,8 @@ const COMMENT_PREFIX: &str = "#";
 const KNOWN_DIRECTIVES: [&str; 2] = ["darl", "schema"];
 /// The sign a symbol may start with, as in `-inf`.
 pub(crate) const MINUS: char = '-';
+/// The sign between an entry's key, or its type, and its value.
+pub const ENTRY_SIGN: char = '=';
 
 // ========================================================================
 // Data Structures
@@ -207,9 +209,14 @@ impl Parser {
 
     /// Whether the document is one value, not items: it starts with a
     /// token no item starts with, or is a lone word or string. A first
-    /// token followed by `:` starts an entry, so a bad key is reported as one.
+    /// token followed by `=` or `:` starts an entry, so a bad key is
+    /// reported as one.
     fn is_value_root(&self) -> bool {
-        if self.tokens.get(self.pos + 1).map(|token| &token.kind) == Some(&TokenKind::Colon) {
+        let next = self.tokens.get(self.pos + 1).map(|token| &token.kind);
+        if matches!(
+            next,
+            Some(TokenKind::Colon | TokenKind::Symbol(Symbol::Equals))
+        ) {
             return false;
         }
         match &self.peek().kind {
@@ -317,17 +324,18 @@ impl Parser {
             previous = label.provenance.span;
             labels.push(label);
         }
-        if self.peek().kind == TokenKind::Colon {
+        let is_typed = self.peek().kind == TokenKind::Colon;
+        if is_typed || self.peek().kind == TokenKind::Symbol(Symbol::Equals) {
             self.bump();
-            let value = self.parse_entry_value(&key, &labels)?;
+            let value = self.parse_entry_value(&key, &labels, is_typed)?;
             builder.insert_at(key, labels, value)?;
             return Ok(ItemShape::Entry);
         }
         if !is_ident {
-            return Err(self.unexpected("`:` or `.`"));
+            return Err(self.unexpected("`=`, `:`, or `.`"));
         }
         if self.peek().kind != TokenKind::LBrace {
-            return Err(self.unexpected("`:`, `.`, or `{`"));
+            return Err(self.unexpected("`=`, `:`, `.`, or `{`"));
         }
         if context == ItemContext::InlineObject {
             return Err(SyntaxError::new(
@@ -339,8 +347,14 @@ impl Parser {
         Ok(ItemShape::Block)
     }
 
-    /// The value of the entry at the path `key.labels`, typed or plain.
-    fn parse_entry_value(&mut self, key: &Label, labels: &[Label]) -> Result<Value, SyntaxError> {
+    /// The value of the entry at the path `key.labels`, after its `:` when
+    /// `is_typed`, else after its `=`.
+    fn parse_entry_value(
+        &mut self,
+        key: &Label,
+        labels: &[Label],
+        is_typed: bool,
+    ) -> Result<Value, SyntaxError> {
         let depth = self.path.len();
         let leaf = match labels.split_last() {
             Some((leaf, outer)) => {
@@ -351,7 +365,7 @@ impl Parser {
             }
             None => key,
         };
-        let value = if self.is_typed_entry() {
+        let value = if is_typed {
             self.parse_typed_entry(leaf)
         } else {
             self.path.push(leaf.name.clone());
@@ -646,30 +660,6 @@ impl Parser {
         )
     }
 
-    /// Whether the entry's value is `<type> = <value>`: an `=` outside
-    /// brackets before the entry ends, which no value contains.
-    fn is_typed_entry(&self) -> bool {
-        let mut depth = 0usize;
-        for token in &self.tokens[self.pos..] {
-            let kind = &token.kind;
-            if matches!(kind, TokenKind::LBrace | TokenKind::LBracket) {
-                depth += 1;
-            } else if matches!(kind, TokenKind::RBrace | TokenKind::RBracket) {
-                let Some(outer) = depth.checked_sub(1) else {
-                    return false;
-                };
-                depth = outer;
-            } else if *kind == TokenKind::Eof
-                || (depth == 0 && matches!(kind, TokenKind::Comma | TokenKind::Newline))
-            {
-                return false;
-            } else if depth == 0 && *kind == TokenKind::Symbol(Symbol::Equals) {
-                return true;
-            }
-        }
-        false
-    }
-
     /// `<type> = <value> where <predicate>`, after the entry's `:`; the
     /// value goes into the data and the rest into the file's inline schema.
     fn parse_typed_entry(&mut self, key: &Label) -> Result<Value, SyntaxError> {
@@ -682,6 +672,12 @@ impl Parser {
         if self.in_typed_value {
             let kind = SyntaxErrorKind::TypeInTypedValue;
             return Err(SyntaxError::new(kind, key.provenance.span));
+        }
+        if matches!(
+            self.peek().kind,
+            TokenKind::Literal(_) | TokenKind::String(_) | TokenKind::Template(_)
+        ) {
+            return Err(self.unexpected("a type, as a value follows `=`"));
         }
         let ty = self.parse_type()?;
         self.expect(&TokenKind::Symbol(Symbol::Equals))?;
@@ -759,14 +755,14 @@ fn continued_lines(tokens: Vec<Token>) -> Vec<Token> {
 }
 
 /// Whether a line ending in `last`, after `previous`, leaves an item
-/// unfinished. `where` counts only after a type, not as a value after `:`.
+/// unfinished. `where` counts only after a type or value, not as a value
+/// after `=` or a type after `:`.
 fn ends_unfinished(last: &Token, previous: Option<&Token>) -> bool {
     match &last.kind {
         TokenKind::Symbol(symbol) => is_binary_symbol(*symbol) || *symbol == Symbol::Equals,
         TokenKind::Colon => true,
         TokenKind::Ident(word) => {
-            word == WHERE_KEYWORD
-                && previous.is_none_or(|previous| previous.kind != TokenKind::Colon)
+            word == WHERE_KEYWORD && previous.is_none_or(|previous| !is_entry_sign(previous))
         }
         TokenKind::Comma
         | TokenKind::Eof
@@ -784,7 +780,7 @@ fn ends_unfinished(last: &Token, previous: Option<&Token>) -> bool {
 }
 
 /// Whether a line starting with `first`, then `second`, continues the one
-/// before; `where` followed by `:` is a field named `where`.
+/// before; `where` followed by `=` or `:` is a key named `where`.
 fn starts_continuation(first: &Token, second: Option<&Token>) -> bool {
     match &first.kind {
         TokenKind::Symbol(symbol) => {
@@ -792,7 +788,7 @@ fn starts_continuation(first: &Token, second: Option<&Token>) -> bool {
             (is_binary_symbol(*symbol) && !can_start_value) || *symbol == Symbol::Equals
         }
         TokenKind::Ident(word) => {
-            word == WHERE_KEYWORD && second.is_none_or(|second| second.kind != TokenKind::Colon)
+            word == WHERE_KEYWORD && second.is_none_or(|second| !is_entry_sign(second))
         }
         TokenKind::Colon
         | TokenKind::Comma
@@ -808,6 +804,15 @@ fn starts_continuation(first: &Token, second: Option<&Token>) -> bool {
         | TokenKind::Template(_)
         | TokenKind::VersionDirective(_) => false,
     }
+}
+
+/// Whether `token` follows an entry's key: `=` before a value, `:` before
+/// a type.
+fn is_entry_sign(token: &Token) -> bool {
+    matches!(
+        token.kind,
+        TokenKind::Colon | TokenKind::Symbol(Symbol::Equals)
+    )
 }
 
 /// The symbols that join two operands: in predicates, and `|` in types.

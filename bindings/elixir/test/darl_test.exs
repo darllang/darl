@@ -24,7 +24,7 @@ defmodule DarlTest do
     on_exit(fn -> File.rm_rf!(dir) end)
     File.write!(Path.join(dir, "app.schema.darl"), @schema)
     path = Path.join(dir, "app.darl")
-    File.write!(path, "#:schema ./app.schema.darl\n\nport: 443\nmode: fast\n")
+    File.write!(path, "#:schema ./app.schema.darl\n\nport = 443\nmode = fast\n")
     assert Darl.load_file!(path) == %{"port" => 443, "mode" => "fast"}
   end
 

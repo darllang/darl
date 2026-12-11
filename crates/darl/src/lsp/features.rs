@@ -271,8 +271,8 @@ fn key_completion(schema: &Schema, name: &str, field: &Field, format: Format) ->
     let insert = match format {
         Format::Darl if record => format!("{name} {{"),
         Format::Json => format!("\"{name}\": "),
-        Format::Toml => format!("{name} = "),
-        Format::Darl | Format::Env | Format::Kdl | Format::Yaml => format!("{name}: "),
+        Format::Darl | Format::Toml => format!("{name} = "),
+        Format::Env | Format::Kdl | Format::Yaml => format!("{name}: "),
     };
     let required = !field.ty.is_optional() && field.default.is_none();
     CompletionItem {

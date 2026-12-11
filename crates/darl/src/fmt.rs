@@ -249,8 +249,8 @@ mod tests {
 
     #[test]
     fn test_keeps_comments_counts_each_copy_and_ignores_the_mark_spacing() {
-        assert!(keeps("#a\nx: 1  #  b\n", "# a\nx: 1  #  b\n"));
-        assert!(!keeps("# a\n# a\nx: 1\n", "# a\nx: 1\n"));
-        assert!(!keeps("x: 1  # gone\n", "x: 1\n"));
+        assert!(keeps("#a\nx = 1  #  b\n", "# a\nx = 1  #  b\n"));
+        assert!(!keeps("# a\n# a\nx = 1\n", "# a\nx = 1\n"));
+        assert!(!keeps("x = 1  # gone\n", "x = 1\n"));
     }
 }
