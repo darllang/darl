@@ -628,7 +628,7 @@ A new line starts a new item wherever the previous one can end, so a missing sep
 
 ### 3.2 Entries
 
-An entry `key = value` adds the member `key` with that value to the enclosing object. The value must start on the same line as the `=`. A dotted key `a.b.c = value` places the value at that path, creating the objects on the way as in [section 3.3.3](#333-merging-paths); a key that contains `.` is quoted.
+An entry `key = value` adds the member `key` with that value to the enclosing object. A line ending in `=` continues on the next ([section 3.1.1](#311-line-breaks)), so a long value may start there. A dotted key `a.b.c = value` places the value at that path, creating the objects on the way as in [section 3.3.3](#333-merging-paths); a key that contains `.` is quoted.
 
 ```text
 port = 8080
@@ -638,8 +638,10 @@ server.port = 8080          # { "server": { "port": 8080 } }
 ```
 
 ```text
-port =
-  8080                   # DRL0013: expected a value, found newline
+banner =
+  """
+  Welcome.
+  """                    # the value starts on the next line
 ```
 
 ### 3.3 Blocks
