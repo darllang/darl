@@ -65,7 +65,7 @@ public final class Darl {
     return JSON.convertValue(request(textSource(text, format, options), options), type);
   }
 
-  /** The darl library's version, such as "0.0.1". */
+  /** The darl library's version, such as "0.1.0". */
   public static String version() {
     try {
       MemorySegment version = (MemorySegment) Native.VERSION.invokeExact();

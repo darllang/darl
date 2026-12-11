@@ -36,7 +36,7 @@ darl_load_text <- function(text, format = NULL, name = NULL, schema = NULL,
                template, on_warning)
 }
 
-#' The darl library's version, such as "0.0.1".
+#' The darl library's version, such as "0.1.0".
 #' @export
 darl_version <- function() {
   .Call(darl_r_version)

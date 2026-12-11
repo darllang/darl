@@ -12,7 +12,7 @@ fn load(request: &str) -> String {
     darl_binding::load(request)
 }
 
-/// This library's version, such as `0.0.1`.
+/// This library's version, such as `0.1.0`.
 #[rustler::nif]
 fn version() -> &'static str {
     env!("CARGO_PKG_VERSION")

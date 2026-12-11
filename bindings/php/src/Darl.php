@@ -87,7 +87,7 @@ final class Darl
         return self::call($request, $onWarning);
     }
 
-    /** The darl library's version, such as "0.0.1". */
+    /** The darl library's version, such as "0.1.0". */
     public static function version(): string
     {
         return self::native()->darl_version();

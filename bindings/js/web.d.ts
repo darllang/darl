@@ -13,5 +13,5 @@ export class DarlError extends Error {
 /** Loads a configuration held as text, with defaults filled in. */
 export function load<T = Record<string, unknown>>(text: string, options?: WebOptions): T;
 
-/** This package's version, such as `0.0.1`. */
+/** This package's version, such as `0.1.0`. */
 export function version(): string;

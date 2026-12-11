@@ -308,7 +308,7 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "darl"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "clap",
  "color-eyre",
@@ -328,7 +328,7 @@ dependencies = [
 
 [[package]]
 name = "darl-binding"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "darl",
  "darl-core",
@@ -338,14 +338,14 @@ dependencies = [
 
 [[package]]
 name = "darl-c"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "darl-binding",
 ]
 
 [[package]]
 name = "darl-core"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "darl-json",
  "indexmap",
@@ -360,7 +360,7 @@ dependencies = [
 
 [[package]]
 name = "darl-elixir"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "darl-binding",
  "rustler",
@@ -368,7 +368,7 @@ dependencies = [
 
 [[package]]
 name = "darl-json"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "darl-core",
  "indexmap",
@@ -377,7 +377,7 @@ dependencies = [
 
 [[package]]
 name = "darl-kdl"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "darl-core",
  "darl-json",
@@ -388,7 +388,7 @@ dependencies = [
 
 [[package]]
 name = "darl-python"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "darl-binding",
  "pyo3",
@@ -396,7 +396,7 @@ dependencies = [
 
 [[package]]
 name = "darl-toml"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "darl-core",
  "darl-json",
@@ -405,7 +405,7 @@ dependencies = [
 
 [[package]]
 name = "darl-wasm"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "darl-binding",
  "wasm-bindgen",
@@ -413,7 +413,7 @@ dependencies = [
 
 [[package]]
 name = "darl-yaml"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "darl-core",
  "darl-json",

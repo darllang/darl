@@ -1,4 +1,4 @@
-#:darl 0.0
+#:darl 0.1
 
 # Preflight checks for a distributed training job: the parallelism has to
 # multiply out to the GPU count, the model has to split across heads, and

@@ -10,7 +10,7 @@ use warnings;
 
 use overload '""' => sub { $_[0]->message }, fallback => 1;
 
-our $VERSION = '0.0.1';
+our $VERSION = '0.1.0';
 
 sub new {
     my ($class, $message, $diagnostics) = @_;

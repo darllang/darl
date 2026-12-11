@@ -1,4 +1,4 @@
-#:darl 0.0
+#:darl 0.1
 
 # Production overrides: the public URL comes from the deployment, and its
 # port is whatever `server.port` ends up as.

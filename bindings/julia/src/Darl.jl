@@ -77,7 +77,7 @@ function load_text(
     return request(config; options...)
 end
 
-"""The darl library's version, such as "0.0.1"."""
+"""The darl library's version, such as "0.1.0"."""
 version() = unsafe_string(ccall(native().version, Cstring, ()))
 
 function request(

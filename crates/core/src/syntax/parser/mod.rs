@@ -18,7 +18,7 @@ use super::document::TypedEntry;
 use super::document::{DARL_RULE, Document, SchemaRef};
 use super::error::{SyntaxError, SyntaxErrorKind, UnexpectedToken};
 use super::lexer::{Symbol, Token, TokenKind, tokenize};
-use super::version::{CURRENT_VERSION, LanguageVersion};
+use super::version::{LanguageVersion, supported_versions};
 
 pub use schema::{parse_predicate, parse_schema, parse_schema_file, parse_type};
 
@@ -188,10 +188,8 @@ impl Parser {
             .parse()
             .map_err(|()| SyntaxError::new(SyntaxErrorKind::InvalidVersion(text.clone()), span))?;
         if !version.is_supported() {
-            let kind = SyntaxErrorKind::UnsupportedVersion(
-                version.to_string(),
-                CURRENT_VERSION.to_string(),
-            );
+            let kind =
+                SyntaxErrorKind::UnsupportedVersion(version.to_string(), supported_versions());
             return Err(SyntaxError::new(kind, span));
         }
         self.bump();

@@ -153,5 +153,5 @@ proc loadText*(text: string, format = "", name = "", schema = "",
           onWarning)
 
 proc version*(): string =
-  ## The darl library's version, such as "0.0.1".
+  ## The darl library's version, such as "0.1.0".
   $library().version()

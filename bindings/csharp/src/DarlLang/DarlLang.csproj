@@ -10,7 +10,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <PackageId>DarlLang</PackageId>
-    <Version>0.0.1</Version>
+    <Version>0.1.0</Version>
     <Authors>The Darl authors</Authors>
     <Description>Load and check Darl, JSON, TOML, YAML, and KDL configurations against Darl schemas</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>

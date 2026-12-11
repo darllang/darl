@@ -53,5 +53,5 @@ export function load<T = Record<string, unknown>>(text: string, options?: TextOp
 /** Loads the configuration file at `path`, in the format its extension names. */
 export function loadFile<T = Record<string, unknown>>(path: string, options?: Options): T;
 
-/** This package's version, such as `0.0.1`. */
+/** This package's version, such as `0.1.0`. */
 export function version(): string;

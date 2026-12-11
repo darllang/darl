@@ -132,7 +132,7 @@ func LoadText(text, format string, v any, options ...Option) error {
 	return load(request{Config: source{Text: &text, Format: format}}, v, options)
 }
 
-// Version is the darl library's version, such as "0.0.1".
+// Version is the darl library's version, such as "0.1.0".
 func Version() string {
 	return C.GoString(C.darl_version())
 }

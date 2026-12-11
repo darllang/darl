@@ -69,11 +69,11 @@ pub enum SyntaxErrorKind {
     MultilineStringStart,
     #[error("nesting is deeper than {0} levels")]
     NestingTooDeep(usize),
-    #[error("`{0}` is not a version; write `#:darl` with major.minor, such as `#:darl 0.0`")]
+    #[error("`{0}` is not a version; write `#:darl` with major.minor, such as `#:darl 0.1`")]
     InvalidVersion(String),
     #[error("`{0}` is not a schema version; write a SemVer version, such as `version \"1.2.0\"`")]
     InvalidSchemaVersion(String),
-    #[error("this file needs Darl {0}; this tool reads Darl up to {1}")]
+    #[error("this file needs Darl {0}; this tool reads Darl {1}")]
     UnsupportedVersion(String, String),
     #[error("unknown directive `#:{0}`; the directives are `#:darl` and `#:schema`")]
     UnknownDirective(String),

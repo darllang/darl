@@ -73,7 +73,7 @@ defmodule Darl do
   @spec load_text!(String.t(), [text_option()]) :: map()
   def load_text!(text, options \\ []), do: unwrap!(load_text(text, options))
 
-  @doc "Darl's version, such as `\"0.0.1\"`."
+  @doc "Darl's version, such as `\"0.1.0\"`."
   @spec version() :: String.t()
   def version, do: Native.version()
 

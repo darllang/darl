@@ -837,7 +837,7 @@ server {
 
     #[test]
     fn test_scan_comments_skips_strings_and_directives() {
-        let text = "#:darl 0.0\n#:other\na = \"# not one\"  #  kept  \n#\n";
+        let text = "#:darl 0.1\n#:other\na = \"# not one\"  #  kept  \n#\n";
         let texts: Vec<String> = scan_comments(text)
             .unwrap()
             .into_iter()

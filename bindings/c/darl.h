@@ -30,7 +30,7 @@ char *darl_load(const char *request);
 /* Frees a result darl_load returned. NULL is ignored. */
 void darl_free(char *result);
 
-/* This library's version, such as "0.0.1". Static: do not free it. */
+/* This library's version, such as "0.1.0". Static: do not free it. */
 const char *darl_version(void);
 
 #ifdef __cplusplus

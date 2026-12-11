@@ -102,7 +102,7 @@ JSONValue loadText(string text, string format = null, string name = null,
     return request(config, options);
 }
 
-/// The darl library's version, such as "0.0.1".
+/// The darl library's version, such as "0.1.0".
 string libraryVersion()
 {
     return darl_version().fromStringz.idup;

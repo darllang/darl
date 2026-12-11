@@ -38,7 +38,7 @@ function loadFile(path, options = {}) {
   return request(config, options);
 }
 
-/** This package's version, such as `0.0.1`. */
+/** This package's version, such as `0.1.0`. */
 function version() {
   return native.version();
 }

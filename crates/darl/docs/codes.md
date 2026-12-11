@@ -104,7 +104,7 @@ Error. A `#:darl` version that is not `major.minor`.
 
 ## DRL0026 unsupported-version
 
-Error. A `#:darl` version newer than the tool reads.
+Error. A `#:darl` version the tool does not read: newer than the tool, or a draft version older than the last change to the language.
 
 ## DRL0027 misplaced-version-directive
 

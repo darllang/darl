@@ -1,6 +1,6 @@
 rockspec_format = "3.0"
 package = "darl"
-version = "0.0.1-1"
+version = "0.1.0-1"
 source = {
   url = "git+https://github.com/darllang/darl.git",
   dir = "darl/bindings/lua",

@@ -1,4 +1,4 @@
-version = "0.0.1"
+version = "0.1.0"
 author = "The Darl authors"
 description = "Load and check Darl, JSON, TOML, YAML, and KDL configurations"
 license = "MIT OR Apache-2.0"

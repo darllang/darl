@@ -45,7 +45,7 @@ class LoadTest(unittest.TestCase):
         self.assertTrue(any(issubclass(w.category, darl.DarlWarning) for w in caught))
 
     def test_version_matches_the_package(self) -> None:
-        self.assertEqual(darl.__version__, "0.0.1")
+        self.assertEqual(darl.__version__, "0.1.0")
 
 
 if __name__ == "__main__":

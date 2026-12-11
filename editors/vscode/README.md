@@ -45,5 +45,5 @@ A schema open in the editor is read as you edit it, so the files it checks are r
 ```sh
 npm install
 npm test          # the TextMate grammar, run by the engine VS Code uses
-npm run package   # darl-0.0.1.vsix, to install with "Install from VSIX"
+npm run package   # darl-0.1.0.vsix, to install with "Install from VSIX"
 ```

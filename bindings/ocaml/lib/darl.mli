@@ -71,4 +71,4 @@ val load_text :
     other arguments are as for {!load_file}. *)
 
 val version : unit -> string
-(** The darl library's version, such as ["0.0.1"]. *)
+(** The darl library's version, such as ["0.1.0"]. *)

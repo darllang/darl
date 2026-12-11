@@ -6,7 +6,7 @@ Load configurations written in Darl, JSON, TOML, YAML, or KDL, check them agains
 <dependency>
   <groupId>org.darl-lang</groupId>
   <artifactId>darl</artifactId>
-  <version>0.0.1</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 

@@ -58,7 +58,7 @@ public static partial class Darl
     public static T LoadText<T>(string text, string format, DarlOptions? options = null) =>
         Decode<T>(LoadText(text, format, options));
 
-    /// <summary>The darl library's version, such as "0.0.1".</summary>
+    /// <summary>The darl library's version, such as "0.1.0".</summary>
     public static string Version =>
         Marshal.PtrToStringUTF8(NativeVersion()) ?? throw new InvalidOperationException("darl: darl_version returned null");
 

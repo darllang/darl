@@ -15,7 +15,7 @@ pub fn load_request(request: &str) -> String {
     darl_binding::load(request)
 }
 
-/// This module's version, such as `0.0.1`.
+/// This module's version, such as `0.1.0`.
 #[wasm_bindgen]
 pub fn version() -> String {
     env!("CARGO_PKG_VERSION").to_owned()

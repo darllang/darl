@@ -1,4 +1,4 @@
-#:darl 0.0
+#:darl 0.1
 #:schema ./training.schema.darl
 
 model {

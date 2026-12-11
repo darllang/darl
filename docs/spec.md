@@ -1,6 +1,6 @@
 # Darl language specification
 
-Version 0.0.1 (draft)
+Version 0.1.0 (draft)
 
 **Status:** draft. This specification describes the language that the reference implementation in this repository accepts. The language may still change in incompatible ways before version 1.0.
 
@@ -116,12 +116,12 @@ path_text  ::= (any character except LF)+        (* leading and trailing blanks 
 
 - `#:darl` or `#:schema` followed by a blank, a newline, or the end of input is a directive, not a comment. Any other text after the name, as in `#:schemata`, makes the line a plain comment.
 - Directives come before the first item of a document, in this order: `#:darl` first, then `#:schema`. Blank lines and comments may come between them and before them.
-- `#:darl` names the language version the file was written for ([Versioning](#7-versioning)). A version that is not `major.minor` is `DRL0025`; a version newer than the tool reads is `DRL0026`; a `#:darl` after `#:schema` or after an item is `DRL0027`. Schema files may start with `#:darl` too.
+- `#:darl` names the language version the file was written for ([Versioning](#7-versioning)). A version that is not `major.minor` is `DRL0025`; a version the tool does not read is `DRL0026`; a `#:darl` after `#:schema` or after an item is `DRL0027`. Schema files may start with `#:darl` too.
 - `#:schema` names the schema of the file. The path is the rest of the line with surrounding blanks removed, kept as written; resolving it is up to the tool. A `#` later on the line is part of the path. An empty path is `DRL0003`; a `#:schema` after an item is `DRL0008`. Schema files have no `#:schema`: one there is `DRL0013`.
 - Any other `#:name` line before the first item is a warning, `DRL0028`, so that names stay free for future directives. It is otherwise read as a comment.
 
 ```text
-#:darl 0.0
+#:darl 0.1
 #:schema ./server.schema.darl
 
 name = "api-gateway"
@@ -799,7 +799,7 @@ type_decl   ::= "type" Name "=" type ("where" expr)?
 ```
 
 ```text
-#:darl 0.0
+#:darl 0.1
 
 type Port = Int where 1 <= it <= 65535
 
@@ -1653,10 +1653,10 @@ When the schema asks for a type, these value kinds are accepted. Any other kind 
 - Values from environment variables are always strings, so against `Int` they also accept a decimal integer string, and against `Bool` the strings `true`, `false`, `1`, and `0`. Values from files never get these readings.
 
 ```text
-host: IPv4                 # host: "10.0.0.1" is read as an address
-timeout: Duration          # timeout: 30s and timeout: "30s" are both 30 seconds
-timeout: Duration          # timeout: 30 is DRL2009
-day: Date                  # day: "2026-02-30" is DRL2007
+host: IPv4                 # host = "10.0.0.1" is read as an address
+timeout: Duration          # timeout = 30s and timeout = "30s" are both 30 seconds
+timeout: Duration          # timeout = 30 is DRL2009
+day: Date                  # day = "2026-02-30" is DRL2007
 ```
 
 ### 6.5 Closed records
@@ -1755,7 +1755,7 @@ A value checked against `A | B | C` is checked against each alternative in order
 
 ```text
 host: IPv4 | String        # "10.0.0.1" is read as IPv4; "db.internal" as String
-x: Int | Bool              # x: "s" is DRL2006
+x: Int | Bool              # x = "s" is DRL2006
 ```
 
 Order matters: in `String | IPv4`, every string fits `String` first and is never read as an address.
@@ -1852,7 +1852,7 @@ All codes are errors except `DRL5001`, which is info, and `DRL0028`, `DRL2111`, 
 | `DRL0023` | an annotation other than `@env`                                         |
 | `DRL0024` | a default from which no type can be inferred                            |
 | `DRL0025` | a `#:darl` version that is not `major.minor`                            |
-| `DRL0026` | a `#:darl` version newer than the tool reads                            |
+| `DRL0026` | a `#:darl` version the tool does not read                               |
 | `DRL0027` | a `#:darl` directive after `#:schema` or an item                        |
 | `DRL0028` | an unknown `#:name` directive before the first item (warning)           |
 | `DRL0029` | a typed entry inside a list                                             |
@@ -1941,31 +1941,31 @@ This chapter says how versions of this specification are named and what a versio
 
 ### 7.1 This version
 
-This document is version 0.0.1 of the Darl language specification, a draft. It describes the language as the reference implementation accepts it today.
+This document is version 0.1.0 of the Darl language specification, a draft. It describes the language as the reference implementation accepts it today.
 
 ### 7.2 Version names
 
-A version is named `major.minor.patch`, three non-negative integers joined by `.`, such as `0.0.1` or `1.2.2`, as TOML and YAML name theirs.
+A version is named `major.minor.patch`, three non-negative integers joined by `.`, such as `0.1.0` or `1.2.2`, as TOML and YAML name theirs.
 
 - A patch version, such as `1.2.3` after `1.2.2`, changes only the text of this specification: corrections and clarifications. It never changes which files are valid or what they mean, so tools and files do not tell patch versions apart.
 - A minor version, such as `1.3` after `1.2`, may only add to the language: new forms that were errors before, new diagnostic codes, and new readings of values that were errors before. A file that is valid under one minor version is valid under every later minor version of the same major version and means the same thing.
 - A new builtin type name enters only as a prelude type, which a schema's own `type` declaration of that name shadows, so no schema that declares the name becomes invalid. A new reserved word is contextual and means something only where it was an error before, as `import` does only before a string.
 - The value keywords are `true`, `false`, and `null`, fixed for a major version: every other bare word in a value position is a symbol, so a minor version adds no bare value literal, which would change what an existing symbol means.
 - A major version may change the meaning of valid files or make them invalid.
-- While the major version is `0`, the language is a draft and any version may change it.
+- While the major version is `0`, the language is a draft and any minor version may change it. Version 0.1 changed it: a value follows `=`, where 0.0 wrote it after `:`.
 
 ### 7.3 The `#:darl` header
 
-A file may name the version it was written for in a `#:darl` header, its first directive ([section 1.4](#14-directives)). The header names the major and minor version only, as YAML's `%YAML 1.2` directive does, since a patch version never changes what a file means: a file written for version 0.0.1 starts with `#:darl 0.0`.
+A file may name the version it was written for in a `#:darl` header, its first directive ([section 1.4](#14-directives)). The header names the major and minor version only, as YAML's `%YAML 1.2` directive does, since a patch version never changes what a file means: a file written for version 0.1.0 starts with `#:darl 0.1`.
 
 ```text
-#:darl 0.0
+#:darl 0.1
 #:schema ./server.schema.darl
 
 name = "api-gateway"
 ```
 
-- A tool reads a file whose version has the tool's major version and a minor version no newer than the tool's. A newer minor or major version is `DRL0026`, naming both versions, since the file may use forms the tool would misread.
+- A tool reads a file whose version has the tool's major version and a minor version no newer than the tool's. A newer minor or major version is `DRL0026`, naming the file's version and the ones the tool reads, since the file may use forms the tool would misread. While the major version is `0`, a tool reads only the minor versions since the last one that changed the language, so a reference implementation of 0.1 rejects `#:darl 0.0` as `DRL0026` too.
 - A file without the header is read as the newest version the tool supports. Since minor versions only add, a file written for an older minor version means the same.
 - Tools that write Darl, such as a converter or a formatter, write the header with the version they implement, so new files record it.
 

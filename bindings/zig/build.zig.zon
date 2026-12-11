@@ -1,6 +1,6 @@
 .{
     .name = .darl,
-    .version = "0.0.1",
+    .version = "0.1.0",
     .fingerprint = 0x85182858afd0b1e8,
     .minimum_zig_version = "0.17.1",
     .paths = .{

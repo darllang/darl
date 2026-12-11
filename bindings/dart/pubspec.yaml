@@ -1,6 +1,6 @@
 name: darl
 description: Load configurations and check them against a Darl schema, through the darl C library.
-version: 0.0.1
+version: 0.1.0
 repository: https://github.com/darllang/darl/tree/main/bindings/dart
 
 environment:

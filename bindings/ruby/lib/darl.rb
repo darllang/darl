@@ -45,7 +45,7 @@ module Darl
       request(config, options, on_warning)
     end
 
-    # The darl library's version, such as "0.0.1".
+    # The darl library's version, such as "0.1.0".
     def version
       Fiddle::Pointer.new(native[:version].call).to_s
     end

@@ -430,7 +430,7 @@ mod tests {
     use super::*;
 
     const SCHEMA: &str =
-        "#:darl 0.0\n\ntype Mode = enum { fast, safe }\n\nmode: Mode\nport: Int where it > 0\n";
+        "#:darl 0.1\n\ntype Mode = enum { fast, safe }\n\nmode: Mode\nport: Int where it > 0\n";
 
     /// A client on the other end of an in-memory connection.
     struct Client {

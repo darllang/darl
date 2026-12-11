@@ -9,7 +9,7 @@ use darl_core::value::Path;
 
 /// A document with comments everywhere an edit could lose them.
 const SETTINGS: &str = "\
-#:darl 0.0
+#:darl 0.1
 # Winter's settings.
 
 # How big the text is.
@@ -90,7 +90,7 @@ fn test_set_turns_a_block_into_an_entry_when_the_value_is_no_object() {
     let edited = set(SETTINGS, &path("lsp"), "null").expect("set");
     assert!(edited.contains("lsp = null\n"), "{edited}");
     assert!(
-        edited.starts_with("#:darl 0.0\n# Winter's settings.\n"),
+        edited.starts_with("#:darl 0.1\n# Winter's settings.\n"),
         "{edited}"
     );
 }

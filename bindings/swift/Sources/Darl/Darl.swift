@@ -79,7 +79,7 @@ public enum Darl {
         try decode(type, request(Source(text: text, format: format, name: options.name), options))
     }
 
-    /// The darl library's version, such as "0.0.1".
+    /// The darl library's version, such as "0.1.0".
     public static var version: String {
         String(cString: darl_version())
     }

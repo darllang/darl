@@ -1,6 +1,6 @@
 Package: darl
 Title: Load Configurations Checked Against a Darl Schema
-Version: 0.0.1
+Version: 0.1.0
 Authors@R: person("The Darl authors", email = "darl@darl-lang.org", role = c("aut", "cre"))
 Description: Loads configurations written in Darl, JSON, TOML, YAML, or KDL,
     checks them against a Darl schema, and returns them as R lists with

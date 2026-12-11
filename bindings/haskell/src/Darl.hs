@@ -178,7 +178,7 @@ loadFileAs options path = (>>= decodeValue) <$> loadFile options path
 loadTextAs :: FromJSON a => Options -> Text -> IO (Either DarlError a)
 loadTextAs options text = (>>= decodeValue) <$> loadText options text
 
--- | The darl library's version, such as @0.0.1@.
+-- | The darl library's version, such as @0.1.0@.
 version :: IO Text
 version = Text.pack <$> (c_darl_version >>= peekCString)
 

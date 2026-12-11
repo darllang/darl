@@ -2,7 +2,7 @@
 
 Darl is a typed data representation language, where types are schemas. It checks configurations written in Darl, JSON, TOML, YAML, or KDL against a schema: types, required and unknown keys, defaults, and cross-field constraints such as `world_size == tensor * pipeline * data`, with every error pointing at the line that caused it.
 
-> **Status:** experimental. The `darl` tool is version 0.0.1 and implements version 0.0.1 of the language; both may still change in incompatible ways before 1.0.
+> **Status:** experimental. The `darl` tool is version 0.1.0 and implements version 0.1.0 of the language; both may still change in incompatible ways before 1.0.
 
 ## Example
 

@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "darl"
-version = "0.0.1"
+version = "0.1.0"
 description = "Load and check Darl, JSON, TOML, YAML, and KDL configurations against Darl schemas"
 readme = "README.md"
 requires-python = ">=3.9"

@@ -15,7 +15,7 @@ use JSON::PP ();
 
 use Darl::Error;
 
-our $VERSION   = '0.0.1';
+our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(load_file load_text);
 
 my $json = JSON::PP->new->utf8->canonical;
@@ -38,7 +38,7 @@ sub load_text {
     return _request(\%config, \%options);
 }
 
-# The darl library's version, such as "0.0.1".
+# The darl library's version, such as "0.1.0".
 sub version {
     return _native()->{version}->call;
 }

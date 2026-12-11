@@ -145,7 +145,7 @@ pub fn loadTextAs(comptime T: type, gpa: Allocator, text: []const u8, text_optio
     return json.parseFromValue(T, gpa, tree.value, .{ .ignore_unknown_fields = true });
 }
 
-/// The darl library's version, such as "0.0.1".
+/// The darl library's version, such as "0.1.0".
 pub fn version() []const u8 {
     return std.mem.span(c.darl_version());
 }

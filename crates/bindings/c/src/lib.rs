@@ -66,7 +66,7 @@ pub unsafe extern "C" fn darl_free(result: *mut c_char) {
     }
 }
 
-/// This library's version, such as `0.0.1`; the string is static, so it is
+/// This library's version, such as `0.1.0`; the string is static, so it is
 /// never freed.
 #[unsafe(no_mangle)]
 pub extern "C" fn darl_version() -> *const c_char {

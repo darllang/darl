@@ -566,7 +566,7 @@ fn test_convert_types_strings_by_the_schema_and_checks_again() {
     let output = convert("valid.json", &out, &["--schema", schema.to_str().unwrap()]);
     assert!(output.status.success(), "{}", stderr(&output));
     let text = fs::read_to_string(&out).unwrap();
-    assert!(text.starts_with("#:darl 0.0\n#:schema "), "{text}");
+    assert!(text.starts_with("#:darl 0.1\n#:schema "), "{text}");
     assert!(
         text.contains("checkpoint_every = 30m\n"),
         "typed literal: {text}"
@@ -618,7 +618,7 @@ fn test_infer_schema_infers_a_schema_its_samples_pass() {
     assert!(output.status.success(), "{}", stderr(&output));
     let text = fs::read_to_string(&schema_file).unwrap();
     assert!(
-        text.starts_with("#:darl 0.0\n# Inferred by `darl infer-schema` from 2 file(s)"),
+        text.starts_with("#:darl 0.1\n# Inferred by `darl infer-schema` from 2 file(s)"),
         "{text}"
     );
     assert!(
@@ -926,7 +926,7 @@ fn test_fmt_rewrites_files_in_place_and_check_writes_nothing() {
     let output = darl(&["fmt", messy.to_str().unwrap()]);
     assert!(output.status.success(), "{}", stderr(&output));
     let expected = "\
-#:darl 0.0
+#:darl 0.1
 
 # The service.
 
@@ -953,7 +953,7 @@ fn test_fmt_formats_schemas_keeping_comments_and_chains() {
     let output = darl(&["fmt", schema.to_str().unwrap()]);
     assert!(output.status.success(), "{}", stderr(&output));
     let expected = "\
-#:darl 0.0
+#:darl 0.1
 
 # Ports.
 type Port = Int where 1 <= it <= 65535  # no zero

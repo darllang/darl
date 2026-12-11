@@ -14,7 +14,7 @@ fn load(py: Python<'_>, request: &str) -> String {
     py.detach(|| darl_binding::load(request))
 }
 
-/// This module's version, such as `0.0.1`.
+/// This module's version, such as `0.1.0`.
 #[pyfunction]
 fn version() -> &'static str {
     env!("CARGO_PKG_VERSION")

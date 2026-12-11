@@ -77,7 +77,7 @@ function darl.load_text(text, options)
   return request({ text = text, format = options.format, name = options.name }, options)
 end
 
---- The darl library's version, such as "0.0.1".
+--- The darl library's version, such as "0.1.0".
 function darl.version()
   return core.version()
 end

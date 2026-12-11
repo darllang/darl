@@ -261,28 +261,32 @@ fn test_parse_points_a_value_after_colon_to_equals() {
 
 #[test]
 fn test_parse_reads_the_version_header_first() {
-    let document = parse("#:darl 0.0\n#:schema ./s.darl\nx = 1").unwrap();
+    let document = parse("#:darl 0.1\n#:schema ./s.darl\nx = 1").unwrap();
     assert_eq!(document.version, Some(CURRENT_VERSION));
     assert!(parse("x = 1").unwrap().version.is_none());
     let cases = [
         (
+            "#:darl 0.0\nx = 1",
+            SyntaxErrorKind::UnsupportedVersion("0.0".to_owned(), "0.1".to_owned()),
+        ),
+        (
             "#:darl 0.9\nx = 1",
-            SyntaxErrorKind::UnsupportedVersion("0.9".to_owned(), "0.0".to_owned()),
+            SyntaxErrorKind::UnsupportedVersion("0.9".to_owned(), "0.1".to_owned()),
         ),
         (
             "#:darl 1.0\nx = 1",
-            SyntaxErrorKind::UnsupportedVersion("1.0".to_owned(), "0.0".to_owned()),
+            SyntaxErrorKind::UnsupportedVersion("1.0".to_owned(), "0.1".to_owned()),
         ),
         (
             "#:darl latest\nx = 1",
             SyntaxErrorKind::InvalidVersion("latest".to_owned()),
         ),
         (
-            "#:schema ./s.darl\n#:darl 0.0\nx = 1",
+            "#:schema ./s.darl\n#:darl 0.1\nx = 1",
             SyntaxErrorKind::MisplacedVersionDirective,
         ),
         (
-            "x = 1\n#:darl 0.0",
+            "x = 1\n#:darl 0.1",
             SyntaxErrorKind::MisplacedVersionDirective,
         ),
     ];

@@ -29,7 +29,7 @@ static int core_load(lua_State *L) {
   return 1;
 }
 
-/* The darl library's version, such as "0.0.1". */
+/* The darl library's version, such as "0.1.0". */
 static int core_version(lua_State *L) {
   lua_pushstring(L, darl_version());
   return 1;

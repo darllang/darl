@@ -1,6 +1,6 @@
 {
   "name": "tree-sitter-darl",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Darl grammar for tree-sitter",
   "license": "MIT OR Apache-2.0",
   "repository": "github:darllang/darl",

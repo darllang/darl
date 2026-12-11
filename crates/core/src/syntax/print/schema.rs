@@ -366,7 +366,7 @@ routes: [{
     #[test]
     fn test_print_schema_keeps_comments_with_their_items() {
         let text = "\
-#:darl 0.0
+#:darl 0.1
 
 # Ports.
 type Port = Int
